@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>WeYoung Awards 2026 — Gửi đề cử</title>
+    <meta
+      name="description"
+      content="WeYoung Awards 2026: gửi đề cử cho những gương mặt, xu hướng, thương hiệu trẻ bạn tin."
+    />
+    <script type="importmap">
+      {"imports":{"three":"https://event.mediacdn.vn/web_js/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+    </script>
+    <!-- [pa-1.7.0] TẢI SỚM thư viện 3D của hero: trình duyệt tải song song ngay khi đọc <head> (trước đây: đợi pa-wy26.js chạy + DOMContentLoaded,
+         rồi tải three, three xong mới tải addon, addon xong mới tải file con → ~4 nhịp nối đuôi). PHẢI cùng link với importmap ở trên,
+         initHero({ three }) và DEFAULTS.addons trong pa-wy26.js — đổi CDN thì đổi cả các dòng này. Đặt SAU importmap. -->
+    <link rel="preconnect" href="https://event.mediacdn.vn" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="modulepreload" href="https://event.mediacdn.vn/web_js/three.module.min.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/SVGLoader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" />
+    <!-- =====================================================================================================
+     [VIEW: Head] PHẦN <head> (Layout / _Layout.cshtml)
+     • meta, <title>, description → tham số hóa theo trang khi sang .NET (ViewData/@section).
+     • style.css: CSS chung toàn trang (tạm giữ local). Cần đi kèm: thư mục fonts/ và assets/.
+     • <style>layered-type:not(:defined)</style>: ẩn thẻ chữ nhiều lớp tới khi thư viện Layered Type (embed.js) nạp xong → tránh chớp chữ thô.
+     • Không có JS ở <head> (script class "lite" của bản gốc đã chuyển vào pa-wy26.js).
+     ===================================================================================================== -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="vendor/lenis/lenis.css" />
+    <!-- pa-hero.css: UI hero mới (Figma "Hero / Laboratory 3D") — nav goo, thanh Bão vote, logo/bản quyền, tiêu đề + giới thiệu. Đặt SAU style.css. -->
+    <link rel="stylesheet" href="pa-hero.css" />
+    <!-- editor-chrome.css: BẢNG CHỈNH KV 3D (section#kv-editor — công cụ nội bộ, mọi rule nằm trong #kv-editor). Bản production bỏ bảng thì bỏ luôn dòng này. -->
+    <link rel="stylesheet" href="weyoung-incubator/src/editor-chrome.css" />
+    <!-- pa-impact.css: khối đề cử giai đoạn 2 "Impact Awards" (#de-cu, Figma 4348:12658) — cover gooey, tiêu đề sticky, hạng mục + thẻ bình chọn. Đặt SAU pa-hero.css. -->
+    <link rel="stylesheet" href="pa-impact.css" />
+    <!-- pa-phases.css: [pa-1.7.0] khối 3 giai đoạn (section.gd#giai-doan, Figma 4585:13673) ngay trên footer. Đặt SAU pa-impact.css. -->
+    <link rel="stylesheet" href="pa-phases.css" />
+    <!-- pa-footer.css: [pa-1.8.0] chân trang mới full màn hình (footer.frame.ft#chan-trang, Figma 4641:22069) — chữ WeYoung 2026, nút "Bình chọn ngay", 3 nút mạng xã hội goo. Đặt SAU pa-phases.css. -->
+    <link rel="stylesheet" href="pa-footer.css" />
+    <style>
+      layered-type:not(:defined) {
+        visibility: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- =====================================================================================================
+     [VIEW: Loader] MÀN HÌNH LOADING — div#wy-loader (Partial _Loader.cshtml, đặt ngay sau <body>)
+     • Bê NGUYÊN VĂN từ index.html (dòng 15–71). Chỉ có MARKUP; không có số liệu động.
+     • CSS: style.css (#wy-loader, .ld-*).
+     • JS liên quan: WY26.initLoader() (pa-wy26.js) — chạy chữ "matrix" (các <p data-scr>), đợi load + WY26.ready (initHero xong) + font + <layered-type>, rồi gỡ khối này khỏi DOM.
+       Phải gọi initLoader() TRƯỚC initHero(); không có initHero thì tự gỡ sau 20 giây.
+     • Khi cắt: copy từ <div id="wy-loader"> tới </div> đóng của nó. Không phụ thuộc khối khác.
+     ===================================================================================================== -->
+    <div id="wy-loader" role="status" aria-live="polite">
+      <div class="ld-c">
+        <svg
+          class="ld-mark"
+          viewBox="0 0 80.9245 80.9245"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <g>
+            <path
+              d="M51.1292 26.6581C52.4881 26.5853 52.8928 27.6479 54.1807 28.3706C54.8598 28.7515 55.8173 28.7021 56.5709 28.5703C57.1595 28.4673 57.7588 28.8972 57.7588 29.4947C57.7588 29.8851 58.0209 30.2268 58.398 30.328L59.0978 30.5159C61.6445 31.1978 63.064 33.8333 62.1884 36.2549C61.2747 38.7815 58.2804 39.9486 55.8229 38.7361L52.8088 37.2486C52.6676 37.1789 52.5228 37.1154 52.376 37.058C51.3053 36.7644 51.5135 38.2042 51.5135 42.3173C51.5135 43.26 51.9539 44.1367 52.6031 44.8201C53.5416 45.808 54.2962 46.9359 54.8249 48.1167C55.7216 50.1195 53.9158 51.9641 51.7213 51.9641H48.8919C48.2601 51.9641 47.748 51.4519 47.748 50.8201C47.748 49.6749 46.2234 49.2378 45.3864 50.0195C44.1942 51.133 42.6225 51.8424 39.9642 51.9498C39.5643 51.966 39.2371 51.6397 39.2371 51.2395C39.2371 50.4207 37.3462 49.8473 36.6847 50.3297C35.5921 51.1265 34.1144 51.7413 32.1381 51.9148C31.5018 51.9706 30.9809 51.4463 30.9809 50.8076C30.9809 49.6544 29.2455 49.0513 28.3078 49.7226C27.0674 50.6108 25.3746 51.3984 23.0535 51.7577C21.5075 51.9971 20.2295 50.6959 20.2295 49.1316V48.6469C20.2295 46.8149 21.7272 45.3939 23.4783 45.9322C24.6212 46.2835 25.4791 46.5686 25.9951 46.0688C26.1322 45.9359 26.2105 45.7578 26.2489 45.5443C26.5119 44.0805 24.6182 43.0728 23.2044 43.5341L22.7035 43.6975C21.483 44.0958 20.2295 43.1862 20.2295 41.9024C20.2295 40.8596 21.0749 40.0142 22.1177 40.0142H25.0855C26.0862 40.0142 27.0546 39.509 28.0345 39.3062C28.9147 39.1239 30.0616 39.1917 31.3332 39.5218C32.2267 39.7537 33.1731 39.1295 33.1731 38.2064C33.1731 36.694 32.6647 36.6964 31.5153 37.2595C31.4264 37.303 31.3332 37.3378 31.2445 37.3816L28.5013 38.7361C26.0438 39.9487 23.0495 38.7815 22.1357 36.2549C21.2602 33.8333 22.6797 31.1978 25.2263 30.5159L26.478 30.1799C26.8282 30.0859 27.0716 29.7685 27.0716 29.4059C27.0716 28.8514 27.6267 28.4526 28.1718 28.5545C28.9372 28.6976 29.9427 28.7663 30.6481 28.3706C31.9361 27.648 32.3409 26.5854 33.6997 26.6581C35.0587 26.731 35.5215 28.2534 36.2778 28.6424C37.034 29.031 38.0508 28.2979 39.1105 29.3581C40.1701 30.4182 39.5003 31.7783 39.6293 32.8643C39.7588 33.9502 41.5545 34.1686 41.4121 35.4846C41.3801 35.7792 41.3196 36.0613 41.2344 36.3273C41.1065 36.7265 41.097 37.1663 41.2963 37.5351C41.759 38.3914 42.9763 38.4239 43.487 37.5953C43.7229 37.2126 43.7241 36.7367 43.5887 36.308C43.5065 36.0477 43.448 35.7721 43.4168 35.4846C43.2744 34.1687 45.0701 33.9502 45.1995 32.8643C45.3285 31.7783 44.6602 30.4183 45.7199 29.3581C46.7794 28.2988 47.795 29.0306 48.5511 28.6424C49.3074 28.2535 49.7701 26.731 51.1292 26.6581ZM28.3263 33.6049C27.7369 32.6132 26.4315 32.2733 25.4107 32.8455C24.3898 33.4183 24.0401 34.6879 24.6294 35.6799C25.2192 36.6711 26.5244 37.0102 27.545 36.4377C28.5654 35.8648 28.9154 34.5967 28.3263 33.6049ZM58.915 32.8455C57.8942 32.2734 56.5888 32.6132 55.9994 33.6049C55.4103 34.5966 55.7603 35.8648 56.7807 36.4377C57.8013 37.0102 59.1066 36.6711 59.6963 35.6799C60.2856 34.6879 59.9359 33.4183 58.915 32.8455Z"
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              fill="white"
+            />
+            <rect
+              y="40.4624"
+              width="57.2223"
+              height="57.2223"
+              rx="8.98738"
+              transform="rotate(-45 0 40.4624)"
+              stroke="white"
+              stroke-width="1.98463"
+              stroke-linejoin="round"
+            />
+          </g>
+        </svg>
+        <div class="ld-g">
+          <p data-scr>WEYOUNG 2026</p>
+          <svg
+            class="ld-wy"
+            viewBox="0 0 57.2923 53.5432"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <g>
+              <path
+                d="M26.4327 32.7467C27.242 32.7469 27.9191 33.4313 27.9192 34.2484V37.2845C27.9192 37.7848 27.6211 38.4863 27.2742 38.8365L24.4171 41.6887C24.0873 42.0221 24.2522 42.4217 24.7144 42.4218H27.1432C27.6714 42.4222 28.133 42.8722 28.1334 43.4221C28.1333 43.9555 27.6715 44.422 27.1432 44.4224H21.7085C20.9819 44.4224 20.5348 43.8732 20.5344 43.2231C20.5344 42.6562 20.7825 42.2054 21.2777 41.6887L23.2782 39.6856C23.6239 39.3355 23.4583 38.9197 22.9633 38.9197H22.1369C21.3772 38.9194 20.7335 38.2682 20.7335 37.5011V34.2484C20.7336 33.4312 21.4106 32.7468 22.22 32.7467H26.4327ZM24.3339 34.45C23.5413 34.4502 22.8803 35.116 22.8801 35.9163C22.8801 36.7335 23.5412 37.3673 24.3339 37.3676C25.1269 37.3676 25.7726 36.717 25.7726 35.9163C25.7725 35.1158 25.1268 34.45 24.3339 34.45Z"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                fill="white"
+              />
+              <path
+                d="M35.1529 32.7467C35.9623 32.7467 36.6393 33.4312 36.6394 34.2484V35.6165C36.6394 36.2999 36.079 36.8655 35.4023 36.8662C34.7416 36.8662 34.2107 36.3661 34.2106 35.7324C34.21 35.0657 33.6166 34.4979 32.9231 34.4978C32.2458 34.4978 31.6835 35.0662 31.6835 35.75V36.9166C31.6836 37.4669 32.1311 37.9169 32.6762 37.9169H35.1529C35.9621 37.9169 36.639 38.6016 36.6394 39.4185V42.9232C36.6388 43.74 35.962 44.4224 35.1529 44.4224H30.6933C29.8842 44.4224 29.2074 43.7401 29.2067 42.9232V34.2484C29.2069 33.4312 29.8839 32.7467 30.6933 32.7467H35.1529ZM32.9231 39.5369C32.0476 39.537 31.3535 40.2378 31.3534 41.1217C31.3541 42.0052 32.048 42.704 32.9231 42.704C33.7982 42.704 34.4921 42.0051 34.4928 41.1217C34.4927 40.2212 33.7985 39.537 32.9231 39.5369Z"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                fill="white"
+              />
+              <path
+                d="M18.5666 8.6043C19.2439 8.60434 19.8061 9.17026 19.8063 9.854V19.0605C19.8063 19.8109 19.245 20.4787 18.4029 20.479C17.8248 20.4789 17.3786 20.2783 16.9491 19.4611L15.5936 16.8937C15.2964 16.327 14.9502 16.0928 14.5706 16.0924C14.1741 16.0924 13.826 16.3265 13.5452 16.8937L12.1922 19.4611C11.7627 20.2782 11.3152 20.4789 10.7207 20.479C9.89489 20.4788 9.33245 19.811 9.33245 19.0605V9.854C9.33257 9.17023 9.8783 8.6043 10.5721 8.6043C11.2492 8.60442 11.8116 9.1703 11.8117 9.854V14.5908C11.8117 15.3913 12.6696 15.4753 12.9505 14.8251L13.6107 13.273C13.8089 12.8063 14.1577 12.555 14.5706 12.555C14.9831 12.5553 15.3299 12.8067 15.528 13.273L16.1882 14.8251C16.4691 15.4754 17.3295 15.3913 17.3295 14.5908V9.854C17.3297 9.17058 17.8734 8.60488 18.5666 8.6043Z"
+                fill="white"
+              />
+              <path
+                d="M44.9112 9.31985C45.2253 8.70327 45.9693 8.45285 46.5968 8.75296C47.2238 9.07006 47.4534 9.80408 47.1233 10.4209L44.3972 15.3089C44.2651 15.5758 44.1351 16.0434 44.1351 16.3268V19.2293C44.1346 19.9125 43.5888 20.4787 42.8955 20.479C42.2185 20.479 41.6564 19.9127 41.6559 19.2293V16.3268C41.6559 16.0433 41.5399 15.5758 41.3913 15.3089L38.6828 10.4209C38.3361 9.80382 38.5843 9.07081 39.2119 8.77059C39.8229 8.45421 40.5825 8.70317 40.8799 9.31985L42.4168 12.3055C42.6481 12.7725 43.1441 12.7726 43.3919 12.3055L44.9112 9.31985Z"
+                fill="white"
+              />
+              <path
+                d="M42.5806 0C50.7051 0.00101198 57.2922 6.65206 57.2923 14.8553C57.292 23.0584 50.705 29.7071 42.5806 29.7081C42.3264 29.7081 41.9779 29.9264 41.729 30.3557C41.4802 30.7852 41.4634 31.1974 41.5879 31.4214C42.7836 33.5697 43.4649 36.0497 43.4649 38.6879C43.4648 46.8913 36.878 53.5426 28.7532 53.5432C20.6281 53.543 14.0417 46.8916 14.0415 38.6879C14.0416 36.1083 14.6913 33.68 15.838 31.5651C15.9607 31.338 15.9322 30.8967 15.6465 30.4237C15.3614 29.9519 14.9777 29.7084 14.7117 29.7081C6.58648 29.7081 0.000265242 23.0591 0 14.8553C6.23718e-05 6.65143 6.58634 0 14.7117 0C19.9013 0.00024567 24.4624 2.71431 27.0802 6.81037C27.1417 6.90647 27.3021 7.03471 27.6068 7.13792C27.8994 7.23685 28.2657 7.29158 28.6449 7.29161C29.0241 7.29157 29.3904 7.2369 29.6829 7.13792C29.9876 7.03472 30.1481 6.90645 30.2095 6.81037C32.8277 2.71423 37.3907 0 42.5806 0ZM28.7482 28.0276C22.919 28.03 18.1939 32.8018 18.1937 38.6879L18.1988 38.97C18.3446 44.6352 22.8669 49.2015 28.4786 49.3456L28.7557 49.3481C34.4942 49.3462 39.163 44.7214 39.3077 38.9625L39.3102 38.6879L39.3077 38.4183C39.1676 32.7474 34.6411 28.174 29.0253 28.0301L28.7482 28.0276ZM31.4844 27.8361L31.2224 27.7731C31.1341 27.7528 31.0444 27.7333 30.9553 27.7152C31.1329 27.7513 31.3101 27.7915 31.4844 27.8361ZM14.7092 4.19507C8.87939 4.19684 4.1523 8.96877 4.15224 14.8553L4.15727 15.13L4.16735 15.3945C4.44137 20.9396 8.91095 25.3685 14.4371 25.5106L14.7142 25.5156C20.4528 25.5139 25.1215 20.8891 25.2662 15.13L25.2687 14.8553L25.2662 14.5832C25.1255 8.9128 20.5992 4.34144 14.9838 4.19759L14.7092 4.19507ZM42.5755 4.19507C36.7459 4.19703 32.0212 8.96889 32.0211 14.8553L32.0236 15.1375C32.1695 20.8028 36.694 25.3669 42.3059 25.5106L42.5831 25.5156C48.3212 25.5132 52.9904 20.8887 53.135 15.13L53.1375 14.8553L53.135 14.5832C52.9944 8.91311 48.4677 4.34194 42.8527 4.19759L42.5755 4.19507ZM45.3118 4.00358L45.0497 3.9406C44.9615 3.92031 44.8717 3.90079 44.7827 3.88265C44.9605 3.91888 45.1371 3.95886 45.3118 4.00358Z"
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                fill="white"
+              />
+            </g>
+          </svg>
+          <p data-scr>WEYOUNG IMPACT AWARDS</p>
+          <p data-scr>WEYOUNG CULTURE &amp; TRENDS AWARDS</p>
+        </div>
+      </div>
+      <p class="ld-now" data-scr>ĐANG TẢI TRANG</p>
+    </div>
+    <!-- /[VIEW: Loader] -->
+
+    <!-- =====================================================================================================
+     [VIEW: KvEditor] BẢNG CHỈNH KV 3D CỦA HERO — section#kv-editor (công cụ NỘI BỘ để tinh chỉnh object, KHÔNG thuộc giao diện trang)
+     • Gom TOÀN BỘ công cụ chỉnh KV vào 1 bảng cố định trên cùng (z-index cao nhất), tách khỏi các phần tử của home và các section khác.
+     • Chưa chỉnh: chỉ có nút "Chỉnh KV 3D" ở giữa mép trên (chỉ hiện khi hero trong khung nhìn). KV không nhận chuột/cuộn → trang cuộn bình thường.
+     • Bấm "Chỉnh KV 3D" → bảng mở ở góc trên trái: hàng công cụ (Di chuyển · Chất liệu & màu · Ánh sáng | Chuyển động · Camera | Layer | Lưu & xuất | Tạm dừng)
+       + thông số của công cụ đang chọn (lil-gui). Trong lúc chỉnh: kéo trên KV = xoay, Shift + kéo = dời, Ctrl/⌘ + cuộn = zoom, cuộn thường VẪN cuộn trang;
+       các phần tử khác của home mờ đi và không bắt chuột. "Xong" / Esc (2 lần) / phím H → thoát.
+     • JS: initHeroKV() trong pa-wy26.js (chỉ dựng bảng khi có #kv-editor) + weyoung-incubator/src/ui.js, editor-chrome.js (điền nút/thông số vào các id bên dưới — GIỮ NGUYÊN id).
+     • CSS: weyoung-incubator/src/editor-chrome.css. Bảng ẩn hẳn tới khi KV dựng xong (class .ready).
+     • Bản production KHÔNG cần bảng: xóa cả khối này + link editor-chrome.css → KV vẫn chạy, không nạp OrbitControls/lil-gui.
+     ===================================================================================================== -->
+    <section id="kv-editor" aria-label="Bảng chỉnh KV 3D">
+      <button class="kve-open" type="button" aria-label="Chỉnh KV 3D" title="Chỉnh KV 3D" aria-expanded="false" aria-controls="kve-card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg><span>Chỉnh KV 3D</span>
+      </button>
+      <div class="kve-card" id="kve-card">
+        <div class="kve-head"><b>Chỉnh KV 3D</b><button class="kve-done" type="button">Xong</button></div>
+        <div class="kve-tools">
+          <nav id="mode-switch" aria-label="Chế độ chỉnh cảnh"></nav>
+          <div id="dock-bottom-right"></div>
+          <div id="dock-bottom-left"></div>
+          <div id="dock-top-right"></div>
+          <div id="dock-bottom-center"></div>
+        </div>
+        <aside id="gui-panel" data-lenis-prevent aria-label="Thông số cảnh" hidden>
+          <div class="panel-heading"><span id="panel-title">Di chuyển</span><button id="collapse-panel" class="collapse-button" type="button" aria-label="Thu gọn thông số" title="Thu gọn thông số"></button></div>
+          <p id="panel-note"></p>
+          <div id="gui"></div>
+          <div id="layers-list" hidden></div>
+          <div id="panel-actions"><button id="save-settings" class="primary" type="button">Lưu thông số</button><button id="reset-settings" type="button">Về mặc định</button></div>
+        </aside>
+        <p class="kve-hint">Kéo: xoay · Shift + kéo: dời · Ctrl/⌘ + cuộn: zoom · Cuộn thường: cuộn trang · Esc: thu gọn / thoát</p>
+      </div>
+      <button id="mode-tab" type="button" hidden></button><button id="show-gui" type="button" hidden></button><span id="frame-label" hidden></span>
+      <div id="toast" role="status"></div>
+      <input id="settings-file" type="file" accept="application/json,.json" hidden />
+    </section>
+    <!-- /[VIEW: KvEditor] -->
+
+    <!-- =====================================================================================================
+     [VIEW: Bezel] KHUNG VIỀN MÀN HÌNH — div.bezel (Partial _Bezel.cshtml)
+     • Nguyên văn index.html (dòng 72). 8 phần tử <i> (4 cạnh + 4 góc bo) vẽ khung đen cố định quanh khung nhìn, aria-hidden.
+     • Chỉ HTML + CSS (style.css: .bezel, .bezel i). KHÔNG có JS.
+     ===================================================================================================== -->
+    <div class="bezel" aria-hidden="true">
+      <i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c tl"></i
+      ><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    </div>
+    <!-- /[VIEW: Bezel] -->
+
+    <!-- =====================================================================================================
+     [VIEW: FixedLayer] LỚP CỐ ĐỊNH TRÊN CÙNG — div.fx (Partial _FixedLayer.cshtml)
+     • Gốc: index.html (dòng 73–105), preset của <layered-type> lấy từ CDN. [pa-1.1.0] đã gỡ bảng CTA #cards (không còn dùng).
+     • Gồm các phần con (mỗi phần có comment riêng bên dưới): chữ Wy26 · thanh điều hướng #hnav · logo + bản quyền · thanh Bão vote #voteStorm · nút #bell.
+     • CSS: style.css (.fx, .rbtn, .fx-logo, .fx-info, .bell…) + pa-hero.css (UI hero mới: #hnav, #voteStorm, logo/bản quyền, nút #bell trắng).
+     • Thư viện: Layered Type (embed.js trên CDN) cho <layered-type>. Ảnh: assets/hero/*.
+     • Khi cắt: giữ nguyên cả khối div.fx (các phần con dùng chung vị trí cố định, tách rời sẽ lỗi).
+     ===================================================================================================== -->
+    <div class="fx">
+      <!-- [fx.1] Chữ Wy26 lớn cố định: <layered-type> (thư viện Layered Type, preset từ CDN). JS: initFrame() (pa-wy26.js) — to ở hero, thu nhỏ về góc khi cuộn. -->
+      <layered-type
+        id="wy"
+        live
+        class="wy-fix"
+        preset="https://event.mediacdn.vn/web_js/wy_2026/preset.json"
+        text="Wy26"
+        replay="load"
+        aria-label="Wy26"
+      ></layered-type>
+      <!-- [fx.2] THANH ĐIỀU HƯỚNG GÓC PHẢI #hnav (pa-1.2.0 — Figma "Navigation" 4382:23626, trạng thái mở 183×230).
+       • Hàng trên (.hn-row): vé · ☰/✕ · avatar — viên đen cao 50, membrane goo dùng chung cho default và expanded, cách nhau 6px.
+       • Bấm ☰ → khối .hn-menu bung xuống dưới (cách hàng trên 10px), canh phải: "Hạng mục giải thưởng" nối lên nút ✕ bằng cổ 28×15
+         (gooey-neck-menu.svg); "Hội đồng", "Thể lệ" nối với mục trên bằng "gooey ngang" 32×10 (gooey-ngang.svg) đặt giữa viên.
+         ✕ / Esc / bấm ra ngoài / bấm 1 mục → thu lại. Rê nút → nền xanh, cổ nối giãn nhẹ.
+       • JS: initHeroNav() (pa-wy26.js) điều khiển menu và lớp SVG nối các nút. CSS: pa-hero.css mục 4 (.hnav, .hn-*).
+       • DỮ LIỆU/.NET: href của 3 link: "Hội đồng" chưa có khối đích (#hoi-dong là chỗ giữ).
+         Avatar: ảnh người dùng đã đăng nhập (img.hn-av); chưa đăng nhập → đổi nội dung nút .hn-user thành icon đăng nhập. Số vé (.hn-ticket b) do backend render. -->
+      <nav class="hnav" id="hnav" aria-label="Menu chính">
+        <div class="hn-row">
+          <a class="hn-i hn-ticket" href="#" aria-label="Vé bình chọn còn lại: 10">
+            <img src="assets/hero/nav-ticket.svg" width="22" height="22" alt="" /><b>10</b>
+          </a>
+          <button class="hn-i hn-burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="hn-menu">
+            <img class="hn-ic-menu" src="assets/hero/icon-menu.svg" width="22" height="22" alt="" />
+            <img class="hn-ic-x" src="assets/hero/nav-x.svg" width="22" height="22" alt="" />
+          </button>
+          <button class="hn-i hn-user" type="button" aria-label="Tài khoản">
+            <img class="hn-av" src="assets/hero/avatar-sample.jpg" width="42" height="42" alt="" />
+          </button>
+        </div>
+        <div class="hn-menu" id="hn-menu">
+          <span class="hn-neck" aria-hidden="true" style="--o: 0"><img src="assets/hero/gooey-neck-menu.svg" width="28" height="15" alt="" /></span>
+          <a class="hn-i hn-link" href="#de-cu" style="--o: 1">Hạng mục giải thưởng</a>
+          <div class="hn-sub">
+            <span class="hn-gn" aria-hidden="true" style="--o: 2"><img src="assets/hero/gooey-ngang.svg" width="43" height="10" alt="" /></span>
+            <a class="hn-i hn-link" href="#hoi-dong" style="--o: 3">Hội đồng</a>
+          </div>
+          <div class="hn-sub">
+            <span class="hn-gn" aria-hidden="true" style="--o: 4"><img src="assets/hero/gooey-ngang.svg" width="43" height="10" alt="" /></span>
+            <a class="hn-i hn-link" href="#" style="--o: 5">Thể lệ</a>
+          </div>
+        </div>
+      </nav>
+      <!-- [fx.4] Logo + dòng bản quyền, cố định góc dưới trái (Figma 4311:10869). Chỉ HTML/CSS.
+       [pa-1.9.0] điện thoại (≤ 760): cũng cố định xuyên suốt trang (logo + 2 dòng bản quyền); ẩn khi thẻ Bão Vote đang mở (viên / thẻ đầy đủ).
+       DỮ LIỆU/.NET: năm bản quyền ("2025", có thể cần 2026) và link "Chính sách bảo mật" (href="#" chưa có đích). -->
+      <a class="fx-logo" href="#" aria-label="WeYoung Awards 2026"
+        ><img src="assets/hero/brand.svg" width="246" height="40" alt="WeYoung Awards 2026"
+      /></a>
+      <div class="fx-info">
+        <span>© Copyright 2025 Công ty cổ phần VCCorp</span>
+        <a href="#">Chính sách bảo mật</a>
+      </div>
+
+      <!-- [fx.8] THANH "BÃO VOTE" #voteStorm (mặc định ẨN) — Figma 4201:10398. Cố định góc dưới phải, bên trái nút #bell.
+       • 2 trạng thái theo thời gian: data-state="soon" (nền TRẮNG, "Sắp diễn ra", đếm tới lúc BẮT ĐẦU) / data-state="live" (nền ĐEN, "Đang diễn ra", đếm tới lúc KẾT THÚC + nút "Bình chọn ngay").
+       • 3 dạng (pa-1.2.0): (1) MẶC ĐỊNH viên thu gọn .vs-c 310×50 nối goo với nút "!" #bell → bấm viên / nút ▲ → (2) thẻ mở rộng .vs-x;
+         bấm ▼ / Esc → về (1). Bấm nút "!" ở (1) hoặc (2) → (3) chỉ còn nút "!" (thẻ thu vào nút); bấm "!" lần nữa → về (1).
+         [pa-1.9.0] điện thoại (≤ 760): mặc định là (3) — chỉ nút "!" + cụm logo / bản quyền góc trái; bấm "!" → (1) viên, bấm ▲ → (2) thẻ đầy đủ; (1)/(2) thì ẩn cụm logo.
+       • JS: WY26.initVoteStorm({ multiplier, start, end, voteUrl }) — hiện khối, đổ chữ x2/x3/x5, tự chuyển soon → live → ẩn khi hết giờ, đếm ngược Giờ:Phút:Giây.
+       • CSS: pa-hero.css (.vs*). Ảnh: assets/hero/vs-*.svg, soon-x*.svg, live-x*.svg (chữ "x2/x3/x5" do JS dựng trong .vs-mult). -->
+      <section class="vs" id="voteStorm" data-state="soon" hidden aria-label="Bão vote">
+        <button class="vs-c" type="button" aria-expanded="false" aria-controls="voteStorm">
+          <span class="vs-name"
+            ><img class="vs-soon" src="assets/hero/vs-dot-soon.svg" width="11" height="11" alt="" /><img
+              class="vs-live"
+              src="assets/hero/vs-dot-live.svg"
+              width="11"
+              height="11"
+              alt=""
+            /><b data-vs-title>Bão Vote x2</b></span
+          >
+          <span class="vs-cdc">
+            <small data-vs-label>Bắt đầu sau</small>
+            <span class="vs-hms"><b data-vs-h>00</b>:<b data-vs-m>00</b>:<b data-vs-s>00</b></span>
+          </span>
+          <span class="vs-arr"
+            ><img class="vs-soon" src="assets/hero/vs-arrow-soon.svg" width="24" height="24" alt="" /><img
+              class="vs-live"
+              src="assets/hero/vs-arrow-live.svg"
+              width="24"
+              height="24"
+              alt=""
+          /></span>
+        </button>
+        <div class="vs-x">
+          <div class="vs-top">
+            <span class="vs-tag"
+              ><img class="vs-live" src="assets/hero/vs-dot-tag.svg" width="11" height="11" alt="" /><span
+                data-vs-tag
+                >Sắp diễn ra</span
+              ></span
+            >
+            <button class="vs-arr vs-close" type="button" aria-label="Thu gọn">
+              <img class="vs-soon" src="assets/hero/vs-arrow-soon.svg" width="24" height="24" alt="" /><img
+                class="vs-live"
+                src="assets/hero/vs-arrow-live.svg"
+                width="24"
+                height="24"
+                alt=""
+              />
+            </button>
+          </div>
+          <div class="vs-mid">
+            <div class="vs-txt">
+              <div class="vs-tt">
+                <b data-vs-title>Bão Vote x2</b
+                ><img class="vs-soon" src="assets/hero/vs-alert-soon.svg" width="18" height="18" alt="" /><img
+                  class="vs-live"
+                  src="assets/hero/vs-alert-live.svg"
+                  width="18"
+                  height="18"
+                  alt=""
+                />
+              </div>
+              <p data-vs-desc>Mỗi lượt bình chọn miễn phí hợp lệ được nhân x2 trong 5 tiếng.</p>
+            </div>
+            <div class="vs-mult" aria-hidden="true"></div>
+          </div>
+          <div class="vs-time">
+            <small data-vs-label>Bắt đầu sau</small>
+            <div class="vs-tm">
+              <span><b data-vs-h>00</b></span><i>:</i><span><b data-vs-m>00</b></span><i>:</i><span><b data-vs-s>00</b></span>
+            </div>
+          </div>
+          <a class="vs-go" href="#de-cu">Bình chọn ngay</a>
+        </div>
+      </section>
+      <svg class="vs-goo" viewBox="0 0 34 36" aria-hidden="true">
+        <defs>
+          <linearGradient id="vs-bridge-color">
+            <stop offset="33%" class="vs-goo-start" />
+            <stop offset="67%" stop-color="#fff" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#vs-bridge-color)" d="M 0 0 C 12 0 10 10 17 10 S 22 0 34 0 V 36 C 22 36 24 26 17 26 S 12 36 0 36 Z" />
+      </svg>
+      <!-- [fx.7] Nút "!" của Bão Vote: thu cả thẻ #voteStorm vào nút (dạng 3) / bung lại viên thu gọn (dạng 1). Icon "!" luôn hiện. -->
+      <button class="rbtn bell" id="bell" aria-expanded="true" aria-controls="voteStorm"
+        type="button"
+        aria-label="Thu gọn Bão Vote"
+      >
+        <img class="i-info" src="assets/hero/alert-22.svg" width="22" height="22" alt="" />
+      </button>
+    </div>
+    <!-- /[VIEW: FixedLayer] -->
+    <!-- =====================================================================================================
+     [VIEW: Hero] COVER ĐẦU TRANG — header#hero (Partial _Hero.cshtml)
+     • Chữ Wy26 là <layered-type> ở lớp cố định (.fx) phía trên. KV 3D "Incubator" do JS vẽ vào canvas.kv-cv chèn ĐẦU header (sau nội dung, z-index 0).
+     • Nội dung HTML: tiêu đề + giới thiệu .s-brand.h-head, logo nhỏ .h-logo. CSS: style.css (.hero) + pa-hero.css (mục 2).
+     • JS: WY26.initHero() (xem [SCRIPT 3: Hero]). Tinh chỉnh KV: bảng [VIEW: KvEditor] ở đầu <body>.
+     ===================================================================================================== -->
+    <header class="frame hero" id="hero">
+      <div class="s-brand h-head">
+        <!-- [pa-1.9.0] khoảng trắng trước <br>: desktop không đổi (trắng cuối dòng bị bỏ); điện thoại ẩn <br> → 1 dòng "WeYoung Awards 2026" -->
+        <h1 class="h-title">WeYoung <br />Awards 2026</h1>
+        <p>
+          WeYoung Awards là giải thưởng thường niên do VCCorp tổ chức với mục tiêu giới thiệu và tôn
+          vinh những cá nhân trẻ nổi bật cùng những xu hướng, thương hiệu có tầm ảnh hưởng sâu rộng,
+          thể hiện muôn màu đời sống giới trẻ Việt Nam trong suốt một năm.
+        </p>
+        <a class="ft-vote h-vote" href="#de-cu" data-blur-text>
+          <span class="ftv-p" aria-hidden="true"></span>
+          <span class="ftv-c" aria-hidden="true"><i class="ftv-ic"></i></span>
+          <span class="ftv-t">Bình chọn ngay</span>
+        </a>
+      </div>
+      <a class="h-logo" href="#" aria-label="WeYoung Awards 2026"
+        ><img src="assets/logo-full.svg" alt="WeYoung"
+      /></a>
+    </header>
+    <!-- /[VIEW: Hero] -->
+
+    <main>
+
+
+      <!-- =====================================================================================================
+       [VIEW: ImpactAwards] KHỐI ĐỀ CỬ GIAI ĐOẠN 2 "IMPACT AWARDS" — section.frame.ia#de-cu (Partial _ImpactAwards.cshtml) — Figma 4348:12658
+       • [pa-0.9.0] THAY TOÀN BỘ khối [VIEW: NominationFeed] cũ (số lớn #bigNum, bộ lọc, lưới 12 thẻ .nc, "Xem thêm") — bản cũ còn trong pa-index.html.pre-impactcover.backup.
+         Giữ id="de-cu" vì nút "Bình chọn ngay" của thanh Bão vote (#voteStorm) trỏ tới đây.
+       • Gồm 3 phần: [ia.1] cụm tiêu đề sticky · [ia.2] cover gooey · [ia.3] các khối hạng mục (mỗi khối: tiêu đề + số đề cử + "Xem tất cả" + lưới thẻ).
+       • JS: WY26.initImpactCover() (pa-wy26.js, init() tự gọi) — CHỈ lo [ia.1] + [ia.2]. [ia.3] là HTML + CSS THUẦN (render bằng vòng lặp Razor/API, không JS khởi tạo).
+       • CSS: pa-impact.css (nhúng ở <head>, sau pa-hero.css). Ảnh: assets/ia/ (tải từ Figma).
+       ===================================================================================================== -->
+      <section class="frame ia" id="de-cu" aria-labelledby="iaTitle">
+        <!-- [ia.1] CỤM TIÊU ĐỀ — div.ia-stk > div.ia-head (sticky, cao 0 nên không chiếm chỗ)
+         • Lúc đầu: chữ "Impact Awards" (rộng 413px) + đoạn mô tả, nằm giữa vòng tròn lớn của cover.
+         • Cuộn xuống: dính lại trên cùng, thu nhỏ còn rộng 187px (--ia-sw), đoạn mô tả mờ dần rồi ẩn. JS ghi --ia-y / --ia-s / --ia-d lên section.
+         • Chữ tiêu đề là ẢNH render sẵn từ Figma (assets/ia/impact-awards-title.png, Layered Type) — alt giữ chữ thật cho trình đọc màn hình.
+         • DỮ LIỆU/.NET: đoạn mô tả có thể lấy từ nhóm giải (Impact). -->
+        <div class="ia-stk">
+          <div class="ia-head">
+            <h2 class="ia-title" id="iaTitle"><img src="assets/ia/impact-awards-title.png" alt="Impact Awards" loading="lazy" decoding="async" /></h2>
+            <!-- [pa-1.9.1] khoảng trắng trước <br>: desktop không đổi; điện thoại ẩn <br> → chữ tự ngắt dòng theo bề ngang cụm (280px) -->
+            <p class="ia-desc">Những người trẻ <br />đóng góp cho cộng đồng, mang tinh thần kiến tạo <br />và trách nhiệm với đất nước.</p>
+          </div>
+        </div>
+        <!-- /[ia.1] -->
+
+        <!-- [ia.2] COVER GOOEY — div.ia-cover > canvas.ia-goo
+         • Canvas TRỐNG, JS vẽ: 15 vòng tròn theo bố cục Figma (frame "Gooey (move circles inside)"), tự trôi ngẫu nhiên, chạm nhau thì dính (gooey);
+           rê chuột tới đâu các vòng ở đó tách ra; vòng lớn bao cụm tiêu đề chỉ nhúc nhích nhẹ theo chuột, các vòng khác hạn chế đè vào nó.
+           Cuộn xuống: cả cụm bị hất lên trên theo quán tính rồi ra khỏi khối (chỉ còn tiêu đề sticky); cuộn ngược lên thì rơi về chỗ cũ.
+         • Hiệu ứng viền xanh dương → xanh lá, lòng trong suốt = shader "Gooey Glow" của Figma (WebGPU; máy không có WebGPU dùng bản WebGL2 cùng thuật toán).
+         • Không có dữ liệu. -->
+        <div class="ia-cover" aria-hidden="true"><canvas class="ia-goo"></canvas></div>
+        <!-- /[ia.2] -->
+
+        <!-- [ia.3] CÁC KHỐI HẠNG MỤC — div.ia-cat#hm-<mã> (Partial _ImpactCategory.cshtml; lặp theo hạng mục của nhóm Impact)
+         • Mỗi khối: .ia-ct (h3 tên hạng mục + p mô tả) · .ia-cnt (số đề cử) · a.ia-btn "Xem tất cả" (→ de-cu.html#hm-<mã>) · .ia-grid (thẻ đề cử).
+         • Thẻ đề cử article.ni (Partial _NomineeItem.cshtml): ảnh .ni-av · tên .ni-nm (nút mở popup chi tiết data-wy-open="#pop-N") · mô tả .ni-ds (tối đa 2 dòng) · nút bình chọn .ni-vote.
+           – Chưa bình chọn: button.ni-vote[data-vote-id] (tim + "Vote" + số phiếu .ni-vc). BÊN DỮ LIỆU tự bắt click (gọi API bình chọn), JS hiệu ứng không xử lý.
+           – Đã bình chọn: thêm class "is-voted" + disabled (đồng hồ + "Voted").
+         • DỮ LIỆU/.NET: mã + tên + mô tả hạng mục, số đề cử ("1.000"), danh sách đề cử (ảnh, tên, mô tả, số phiếu, đã bình chọn hay chưa). Dưới đây là dữ liệu mẫu theo Figma.
+         • Lưới: 3 cột (máy tính) · 2 cột (≤1141px) · 1 cột (≤760px). Thẻ cùng hàng cao bằng nhau. -->
+        <!-- Hạng mục 1: Thanh niên kiến quốc -->
+        <div class="ia-cat" id="hm-tnkq">
+          <div class="ia-ch">
+            <div class="ia-ct">
+              <h3>Thanh niên kiến quốc</h3>
+              <p>Những gương mặt trẻ với dấu ấn riêng, truyền cảm hứng qua tài năng và hành trình phát triển.</p>
+            </div>
+            <div class="ia-cr">
+              <div class="ia-cnt"><img src="assets/ia/ic-count.svg" alt="" width="38.448" height="24" /><span><b>1.000</b><b>ĐỀ CỬ</b></span></div>
+              <a class="ia-btn" href="#hm-tnkq">Xem tất cả</a>
+            </div>
+          </div>
+          <div class="ia-grid">
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-01" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-02" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-03" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-04" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote is-voted" disabled aria-label="Bạn đã bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-voted.svg" alt="" width="20" height="20" />Voted</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-06" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-07" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-08" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="tnkq-09" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Hạng mục 2: Khí chất thế hệ -->
+        <div class="ia-cat" id="hm-kcth">
+          <div class="ia-ch">
+            <div class="ia-ct">
+              <h3>Khí chất thế hệ</h3>
+              <p>Những gương mặt trẻ với dấu ấn riêng, truyền cảm hứng qua tài năng và hành trình phát triển.</p>
+            </div>
+            <div class="ia-cr">
+              <div class="ia-cnt"><img src="assets/ia/ic-count.svg" alt="" width="38.448" height="24" /><span><b>1.000</b><b>ĐỀ CỬ</b></span></div>
+              <a class="ia-btn" href="#hm-kcth">Xem tất cả</a>
+            </div>
+          </div>
+          <div class="ia-grid">
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-01" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-02" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-03" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-04" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-05" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-06" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-07" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-08" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="kcth-09" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+        <!-- /[ia.3] -->
+      </section>
+      <!-- /[VIEW: ImpactAwards] -->
+
+      <!-- =====================================================================================================
+       [VIEW: CultureTrendAwards] KHỐI ĐỀ CỬ "CULTURE & TREND AWARDS" — section.frame.ia.ia--ca#culture-trend (pa-1.6.3; Figma 4348:8782 cho cụm tiêu đề)
+       • NHÂN BẢN NGUYÊN khối [VIEW: ImpactAwards] (cùng cấu trúc, cùng CSS pa-impact.css, cùng JS initImpactCover: cover gooey + tiêu đề sticky + hiện chữ / nút).
+       • Khác: cụm tiêu đề = chữ "Culture & Trend Awards" 19 SVG (assets/ca/, mỗi chữ 1 ảnh đặt theo % của khung 340×312 — CSS .ia-title--ca) + mô tả theo Figma.
+       • id hạng mục: hm-ca-<mã> · data-vote-id: ca-<mã>-NN (tránh trùng với khối Impact). DỮ LIỆU/.NET: thay hạng mục + đề cử thật của nhóm Culture & Trend.
+       ===================================================================================================== -->
+      <section class="frame ia ia--ca" id="culture-trend" aria-labelledby="caTitle">
+        <!-- [ia.1] CỤM TIÊU ĐỀ — div.ia-stk > div.ia-head (sticky, cao 0 nên không chiếm chỗ)
+         • Lúc đầu: chữ "Impact Awards" (rộng 413px) + đoạn mô tả, nằm giữa vòng tròn lớn của cover.
+         • Cuộn xuống: dính lại trên cùng, thu nhỏ còn rộng 187px (--ia-sw), đoạn mô tả mờ dần rồi ẩn. JS ghi --ia-y / --ia-s / --ia-d lên section.
+         • Chữ tiêu đề là ẢNH render sẵn từ Figma (assets/ia/impact-awards-title.png, Layered Type) — alt giữ chữ thật cho trình đọc màn hình.
+         • DỮ LIỆU/.NET: đoạn mô tả có thể lấy từ nhóm giải (Impact). -->
+        <div class="ia-stk">
+          <div class="ia-head">
+            <h2 class="ia-title ia-title--ca" id="caTitle" aria-label="Culture &amp; Trend Awards">
+              <img class="ca-c" src="assets/ca/c.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-u1" src="assets/ca/u1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-l" src="assets/ca/l.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-t1" src="assets/ca/t1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-u2" src="assets/ca/u2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-r1" src="assets/ca/r1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-e1" src="assets/ca/e1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-amp" src="assets/ca/amp.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-t2" src="assets/ca/t2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-r2" src="assets/ca/r2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-e2" src="assets/ca/e2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-n" src="assets/ca/n.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-d1" src="assets/ca/d1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-a1" src="assets/ca/a1.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-w" src="assets/ca/w.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-a2" src="assets/ca/a2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-r3" src="assets/ca/r3.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-d2" src="assets/ca/d2.svg" alt="" loading="lazy" decoding="async" />
+              <img class="ca-s" src="assets/ca/s.svg" alt="" loading="lazy" decoding="async" />
+            </h2>
+            <p class="ia-desc">Vinh danh những gương mặt trẻ, nghệ sĩ, fandom, xu hướng và thương hiệu định hình văn hóa giới trẻ Việt. Từ các tân binh bứt phá đến những biểu tượng làm nên năm 2026.</p>
+          </div>
+        </div>
+        <!-- /[ia.1] -->
+
+        <!-- [ia.2] COVER GOOEY — div.ia-cover > canvas.ia-goo
+         • Canvas TRỐNG, JS vẽ: 15 vòng tròn theo bố cục Figma (frame "Gooey (move circles inside)"), tự trôi ngẫu nhiên, chạm nhau thì dính (gooey);
+           rê chuột tới đâu các vòng ở đó tách ra; vòng lớn bao cụm tiêu đề chỉ nhúc nhích nhẹ theo chuột, các vòng khác hạn chế đè vào nó.
+           Cuộn xuống: cả cụm bị hất lên trên theo quán tính rồi ra khỏi khối (chỉ còn tiêu đề sticky); cuộn ngược lên thì rơi về chỗ cũ.
+         • Hiệu ứng viền xanh dương → xanh lá, lòng trong suốt = shader "Gooey Glow" của Figma (WebGPU; máy không có WebGPU dùng bản WebGL2 cùng thuật toán).
+         • Không có dữ liệu. -->
+        <div class="ia-cover" aria-hidden="true"><canvas class="ia-goo"></canvas></div>
+        <!-- /[ia.2] -->
+
+        <!-- [ia.3] CÁC KHỐI HẠNG MỤC — div.ia-cat#hm-<mã> (Partial _ImpactCategory.cshtml; lặp theo hạng mục của nhóm Impact)
+         • Mỗi khối: .ia-ct (h3 tên hạng mục + p mô tả) · .ia-cnt (số đề cử) · a.ia-btn "Xem tất cả" (→ de-cu.html#hm-<mã>) · .ia-grid (thẻ đề cử).
+         • Thẻ đề cử article.ni (Partial _NomineeItem.cshtml): ảnh .ni-av · tên .ni-nm (nút mở popup chi tiết data-wy-open="#pop-N") · mô tả .ni-ds (tối đa 2 dòng) · nút bình chọn .ni-vote.
+           – Chưa bình chọn: button.ni-vote[data-vote-id] (tim + "Vote" + số phiếu .ni-vc). BÊN DỮ LIỆU tự bắt click (gọi API bình chọn), JS hiệu ứng không xử lý.
+           – Đã bình chọn: thêm class "is-voted" + disabled (đồng hồ + "Voted").
+         • DỮ LIỆU/.NET: mã + tên + mô tả hạng mục, số đề cử ("1.000"), danh sách đề cử (ảnh, tên, mô tả, số phiếu, đã bình chọn hay chưa). Dưới đây là dữ liệu mẫu theo Figma.
+         • Lưới: 3 cột (máy tính) · 2 cột (≤1141px) · 1 cột (≤760px). Thẻ cùng hàng cao bằng nhau. -->
+        <!-- Hạng mục 1: Thanh niên kiến quốc -->
+        <div class="ia-cat" id="hm-ca-tnkq">
+          <div class="ia-ch">
+            <div class="ia-ct">
+              <h3>Thanh niên kiến quốc</h3>
+              <p>Những gương mặt trẻ với dấu ấn riêng, truyền cảm hứng qua tài năng và hành trình phát triển.</p>
+            </div>
+            <div class="ia-cr">
+              <div class="ia-cnt"><img src="assets/ia/ic-count.svg" alt="" width="38.448" height="24" /><span><b>1.000</b><b>ĐỀ CỬ</b></span></div>
+              <a class="ia-btn" href="#hm-ca-tnkq">Xem tất cả</a>
+            </div>
+          </div>
+          <div class="ia-grid">
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-01" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-02" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-03" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-04" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote is-voted" disabled aria-label="Bạn đã bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-voted.svg" alt="" width="20" height="20" />Voted</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-06" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-07" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-08" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-tnkq-09" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Hạng mục 2: Khí chất thế hệ -->
+        <div class="ia-cat" id="hm-ca-kcth">
+          <div class="ia-ch">
+            <div class="ia-ct">
+              <h3>Khí chất thế hệ</h3>
+              <p>Những gương mặt trẻ với dấu ấn riêng, truyền cảm hứng qua tài năng và hành trình phát triển.</p>
+            </div>
+            <div class="ia-cr">
+              <div class="ia-cnt"><img src="assets/ia/ic-count.svg" alt="" width="38.448" height="24" /><span><b>1.000</b><b>ĐỀ CỬ</b></span></div>
+              <a class="ia-btn" href="#hm-ca-kcth">Xem tất cả</a>
+            </div>
+          </div>
+          <div class="ia-grid">
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-01" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-02" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-03" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-04" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-05" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-06" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">(D:) - The 1st Exhibition in VietNam for Quang Hùng</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-07" aria-label="Bình chọn cho (D:) - The 1st Exhibition in VietNam for Quang Hùng"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-08" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+            <article class="ni">
+              <div class="ni-th"><img class="ni-av" src="assets/ia/nominee-sample.png" alt="" loading="lazy" decoding="async" /></div>
+              <div class="ni-bd">
+                <div class="ni-tx">
+                  <h4 class="ni-nm"><button type="button" data-wy-open="#pop-0">Nguyễn Thị Mai Anh</button></h4>
+                  <p class="ni-ds">Mang âm sắc dân ca Việt vươn tầm quốc tế</p>
+                </div>
+                <button type="button" class="ni-vote" data-vote-id="ca-kcth-09" aria-label="Bình chọn cho Nguyễn Thị Mai Anh"><span class="ni-vl"><img src="assets/ia/ic-vote.svg" alt="" width="16" height="14" />Vote</span><span class="ni-vc">2.232</span></button>
+              </div>
+            </article>
+          </div>
+        </div>
+        <!-- /[ia.3] -->
+      </section>
+      <!-- /[VIEW: CultureTrendAwards] -->
+
+      <!-- =====================================================================================================
+       [VIEW: Phases] KHỐI 3 GIAI ĐOẠN — section.gd#giai-doan (Partial _Phases.cshtml) — Figma 4585:13673 (pa-1.7.0)
+       • Nằm ngay TRÊN footer. 3 thẻ (article.gd-c): Độc giả đề cử · Độc giả bình chọn · Gala WeYoung 2026.
+         Mỗi thẻ: ảnh minh hoạ bên trái (.gd-art, trang trí) + cụm chữ bên phải (.gd-txt: tiêu đề h3 + mô tả p) + nhãn ngày (.gd-tag).
+       • HTML + CSS THUẦN, không JS. CSS: pa-phases.css. Ảnh: assets/gd/ (tải từ Figma; loading="lazy" vì nằm cuối trang).
+         Chữ "WeYoung 2026 Gala" là ẢNH render sẵn từ Figma (gala-title.png @3x, Layered Type) — alt giữ chữ thật.
+       • ≤1100px: 3 thẻ thành hàng cuộn ngang (hít từng thẻ). Thẻ hẹp hơn 477px → ảnh minh hoạ tự lùi sang trái để không đè chữ.
+       • DỮ LIỆU/.NET: tiêu đề, mô tả, ngày từng giai đoạn. Nhãn có chấm (.gd-tag + img dot.svg) = giai đoạn đang diễn ra (Figma: thẻ 2).
+       ===================================================================================================== -->
+      <section class="gd" id="giai-doan" aria-label="Các giai đoạn WeYoung Awards 2026">
+        <!-- Giai đoạn 1 — Độc giả đề cử (Figma "Giai đoạn 4") -->
+        <article class="gd-c gd-c--1">
+          <div class="gd-art" aria-hidden="true">
+            <img class="gd-tube" src="assets/gd/tube.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="gd-txt">
+            <div class="gd-hd">
+              <h3>Độc giả đề cử</h3>
+              <p>Người trẻ gửi những câu chuyện, nhân vật đã có ảnh hưởng tích cực đến mình trong năm 2026</p>
+            </div>
+            <span class="gd-tag">27.11 - 4.12.2026</span>
+          </div>
+        </article>
+        <!-- Giai đoạn 2 — Độc giả bình chọn (Figma "Giai đoạn 5"; nhãn trắng có chấm = đang diễn ra) -->
+        <article class="gd-c gd-c--2">
+          <div class="gd-art" aria-hidden="true">
+            <img class="gd-obj" src="assets/gd/object.webp" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="gd-txt">
+            <div class="gd-hd">
+              <h3>Độc giả bình chọn</h3>
+              <p>Người trẻ gửi những câu chuyện, nhân vật đã có ảnh hưởng tích cực đến mình trong năm 2026</p>
+            </div>
+            <span class="gd-tag"><img src="assets/gd/dot.svg" alt="" loading="lazy" decoding="async" />6.12 - 19.12.2026</span>
+          </div>
+        </article>
+        <!-- Giai đoạn 3 — Gala (Figma "Giai đoạn 6"): cúp + 4 ngôi sao, tiêu đề là ảnh chữ "WeYoung 2026 Gala" -->
+        <article class="gd-c gd-c--3">
+          <div class="gd-art" aria-hidden="true">
+            <img class="gd-cup" src="assets/gd/trophy.webp" alt="" loading="lazy" decoding="async" />
+            <img class="gd-star gd-star--1" src="assets/gd/star-a.svg" alt="" loading="lazy" decoding="async" />
+            <img class="gd-star gd-star--2" src="assets/gd/star-b.svg" alt="" loading="lazy" decoding="async" />
+            <img class="gd-star gd-star--3" src="assets/gd/star-c.svg" alt="" loading="lazy" decoding="async" />
+            <img class="gd-star gd-star--4" src="assets/gd/star-c.svg" alt="" loading="lazy" decoding="async" />
+          </div>
+          <div class="gd-txt">
+            <div class="gd-hd">
+              <h3 class="gd-gala"><img src="assets/gd/gala-title.webp" alt="WeYoung 2026 Gala" width="469" height="272" loading="lazy" decoding="async" /></h3>
+              <p>Gala Vinh danh và trao giải cho các<br />cá nhân, tổ chức đang tạo ra những chuyển biến tích cực trong cộng đồng.</p>
+            </div>
+            <span class="gd-tag">20.12.2026</span>
+          </div>
+        </article>
+      </section>
+      <!-- /[VIEW: Phases] -->
+
+
+      <!-- =====================================================================================================
+     [VIEW: Footer] CHÂN TRANG — footer.frame.ft#chan-trang (Partial _Footer.cshtml, trong <main>, khối cuối) — Figma 4641:22069 (pa-1.8.0)
+     • [pa-1.8.0] THAY footer cũ (đoạn giới thiệu + "Thể lệ chi tiết" + chữ WebP .f-big + 3 link có tên tài khoản) — bản cũ: pa-index.html.pre-footer.backup.
+     • Cao đúng 1 màn hình (100vh). Từ trên xuống: chữ động "WeYoung 2026" · 2 dòng thông điệp + nút "Bình chọn ngay" · 3 nút mạng xã hội.
+     • Chữ "WeYoung 2026": <layered-type> — animation của thư mục "type footer". Dùng CHUNG thư viện Layered Type bản CDN với chữ Wy26 ở hero
+       (2 bản cùng tên thẻ <layered-type> không chạy song song được); bộ thông số = DEFAULTS trong "type footer/core.js", chép ra assets/ft/wy-footer.json.
+       replay="view": gõ chữ khi cuộn tới lần đầu, sau đó "thở" liên tục; ra khỏi màn hình thì ngừng vẽ.
+     • Nút "Bình chọn ngay" (.ft-vote): rê chuột / Tab tới → trái tim tách ra thành nút tròn bên trái, nối bằng cổ gooey; nền xanh → đen, chữ + tim → xanh.
+     • 3 nút mạng xã hội (.ft-soc): viên trắng nối gooey, tương tác như thanh điều hướng #hnav — rê nút nào nút đó ĐEN + logo XANH (pa-1.8.1), 2 bên dạt ra, cổ gooey giãn.
+     • [pa-1.8.1] Chữ "WeYoung 2026" hiện kiểu mờ → rõ như tiêu đề ở cover (không gõ từng chữ nữa — replay="none").
+     • [pa-1.8.2] Bọt khí gooey ở đáy footer = bản sao bọt khí đáy hero: JS initHeroBubbles tự chèn <div class="h-bub"><canvas></div> vào footer
+       (không cần markup; CSS .ft > .h-bub trong pa-footer.css). Bản "chất lỏng tự chảy từ trên xuống" của pa-1.8.1 đã gỡ.
+     • CSS: pa-footer.css. JS: initFooter() (pa-wy26.js — init() tự gọi). Ảnh: assets/ft/*. Không JS: vẫn hiện đúng thiết kế tĩnh (nối bằng ảnh gooey.svg).
+     • DỮ LIỆU/.NET: href nút "Bình chọn ngay" (mặc định #de-cu) và 3 link Facebook / TikTok / Threads (href="#" giữ chỗ).
+     ===================================================================================================== -->
+      <footer class="frame ft" id="chan-trang">
+        <!-- [pa-1.8.1] chữ hiện ra kiểu mờ → rõ như tiêu đề ở cover các khối Awards (data-blur-text) thay cho kiểu gõ từng chữ (replay="none") -->
+        <div class="ft-wyb" data-blur-text>
+          <layered-type
+            class="ft-wy"
+            preset="assets/ft/wy-footer.json"
+            text="WeYoung|2026"
+            replay="none"
+            aria-label="WeYoung 2026"
+          ></layered-type>
+        </div>
+        <div class="ft-mid">
+          <p class="ft-msg" data-blur-text>
+            <span class="ft-ln"
+              ><span>Cùng WeYoung Awards</span
+              ><span class="ft-art ft-art--u" aria-hidden="true"><img src="assets/ft/union.svg" alt="" /></span
+              ><span>2026</span></span
+            >
+            <span class="ft-ln"
+              ><span>Cất lên</span
+              ><span class="ft-art ft-art--f" aria-hidden="true"><img src="assets/ft/flasks.svg" alt="" /></span
+              ><span>tiếng nói của thế hệ mình!</span></span
+            >
+          </p>
+          <a class="ft-vote" href="#de-cu" data-blur-text>
+            <span class="ftv-p" aria-hidden="true"></span>
+            <span class="ftv-c" aria-hidden="true"><i class="ftv-ic"></i></span>
+            <span class="ftv-t">Bình chọn ngay</span>
+          </a>
+        </div>
+        <nav class="ft-soc" aria-label="Theo dõi WeYoung">
+          <!-- icon = mask CSS của assets/ft/<tên>.svg, tô theo màu chữ của nút (đen → xanh khi rê) -->
+          <a class="fts-i" href="#" aria-label="Facebook WeYoung"><i class="fts-ic fts-ic--fb"></i></a>
+          <span class="fts-gn" aria-hidden="true"><img src="assets/ft/gooey.svg" alt="" /></span>
+          <a class="fts-i" href="#" aria-label="TikTok WeYoung"><i class="fts-ic fts-ic--tt"></i></a>
+          <span class="fts-gn" aria-hidden="true"><img src="assets/ft/gooey.svg" alt="" /></span>
+          <a class="fts-i" href="#" aria-label="Threads WeYoung"><i class="fts-ic fts-ic--th"></i></a>
+        </nav>
+      </footer>
+      <!-- /[VIEW: Footer] -->
+    </main>
+
+    <!-- =====================================================================================================
+     [VIEW: NominationPopup] POPUP CHI TIẾT ĐỀ CỬ — div.modal.pop#pop-N (Partial _NominationPopup.cshtml, đặt ngoài <main>, sau footer)
+     • Chỉ có 1 popup MẪU (#pop-0, nguyên văn index.html dòng 243–257). Mở khi bấm TÊN đề cử trong thẻ Impact (button data-wy-open="#pop-N" — initModal tự bắt)
+       hoặc WY26.openPopupDetail('#pop-N'). Đóng: ✕ / nền / Esc. HTML thuần, không JS riêng.
+     • DỮ LIỆU/.NET: ảnh .p3-photo img, .pkick, h2 (tên), .pcat (hạng mục), .pdesc (mô tả dài). Khi sang .NET: render trong CÙNG vòng lặp với thẻ article.ni của khối Impact (id pop-@i, aria-labelledby pn-@i).
+     ===================================================================================================== -->
+    <div class="modal pop" id="pop-0" data-lenis-prevent hidden>
+      <div class="mbg" data-wy-close></div>
+      <article class="pc3" role="dialog" aria-modal="true" aria-labelledby="pn-0">
+        <button class="px" type="button" data-wy-close aria-label="Đóng">
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          >
+            <path d="M5 5l14 14M19 5L5 19" />
+          </svg>
+        </button>
+        <div class="p3-photo">
+          <img alt="" loading="lazy" decoding="async" src="assets/nom/01.jpg" />
+        </div>
+        <div class="p3-body">
+          <p class="pkick">ĐỀ CỬ TỪ WEYOUNG 2025</p>
+          <h2 id="pn-0">Phương Mỹ Chi</h2>
+          <p class="pcat">Young ID</p>
+          <div class="pdesc">
+            Năm 2025, Phương Mỹ Chi là một trong những đại diện nổi bật nhất của thế hệ trẻ. Từ “cô
+            bé dân ca” của hơn một thập kỷ trước, Phương Mỹ Chi đã trở thành nghệ sĩ Gen Z sở hữu
+            sức ảnh hưởng rõ rệt, được ghi nhận bởi cả khán giả trong nước lẫn quốc tế. Hành trình
+            của Phương Mỹ Chi trong năm vừa qua…
+          </div>
+          <div class="p3-act"><button class="btn-blk pshare" type="button">Chia sẻ</button></div>
+        </div>
+        <div class="p3-chk" aria-hidden="true"></div>
+      </article>
+    </div>
+    <!-- /[VIEW: NominationPopup] -->
+
+    <!-- =====================================================================================================
+     [VIEW: Scripts] CUỐI <body> (Layout: @section Scripts)
+     Thứ tự bắt buộc: embed.js (CDN) → Lenis → pa-wy26.js (local, 1 file duy nhất) → các khối script khởi tạo.
+     • embed.js: thư viện Layered Type (chữ nhiều lớp) — bản trên CDN. three.js KHÔNG nhúng ở đây mà truyền link vào initHero({ three }) (+ importmap trong <head> cho addon / bảng chỉnh KV).
+     • Các khối script bên dưới, MỖI KHỐI MỘT VIỆC: 1 Nền tảng chung · 2 Thanh Bão vote · 3 Hero (KV 3D) · 4 Popup chi tiết · 5 Footer.
+       Chỉ gọi hàm WY26.* và khai báo biến dữ liệu mẫu (KHÔNG chứa hàm/logic). Khi có API: đưa biến dữ liệu vào callback sau khi API thành công.
+       Khối 1 phải đứng trước khối 3 (initLoader trước initHero).
+     ===================================================================================================== -->
+    <!-- ===== Thư viện nhúng bằng CDN ===== -->
+    <script type="module" src="https://event.mediacdn.vn/web_js/wy_2026/embed.js"></script>
+    <!-- Layered Type (chữ nhiều lớp) -->
+    <!-- ===== Hiệu ứng (local) ===== -->
+    <script src="vendor/lenis/lenis.min.js"></script>
+    <script src="pa-wy26.js"></script>
+    <!-- =====================================================================================================
+     [SCRIPT 1: Nền tảng chung] — dùng cho TOÀN TRANG (không thuộc riêng khối nào)
+     ▸ Làm gì:
+         • WY26.initLoader() — màn loading (#wy-loader): chạy chữ "matrix", đợi trang + font + hero 3D tải xong (WY26.ready) rồi tự gỡ. PHẢI gọi TRƯỚC initHero (script 3).
+         • WY26.init() — khởi tạo chung, gọi 1 LẦN, gồm:
+             - thanh điều hướng #hnav: rê/bấm ☰ → 3 mục bung ra kiểu goo, cuộn mượt tới mục
+             - modal: bắt click [data-wy-open="#id"] để MỞ, [data-wy-close]/nền/phím Esc để ĐÓNG (popup chi tiết #pop-N)
+             - khối #de-cu "Impact Awards": cover gooey (vòng tròn trôi, rê chuột tách ra + lõm viền, cuộn thì bay lên) + tiêu đề sticky thu nhỏ — WY26.initImpactCover()
+             - [pa-1.8.0] chân trang: nút "Bình chọn ngay" tách trái tim + 3 nút mạng xã hội goo — initFooter()
+     ▸ Khi nào gọi: ngay khi tải trang, không cần dữ liệu.
+     ===================================================================================================== -->
+    <script>
+      WY26.initLoader(); // màn loading — gọi trước initHero
+      WY26.init(); // khởi tạo chung: thanh điều hướng #hnav + modal + cover "Impact Awards" (#de-cu) + chân trang
+    </script>
+    <!-- =====================================================================================================
+     [SCRIPT 2: Thanh BÃO VOTE] — dùng cho: thanh #voteStorm góc dưới phải (Figma 4201:10398)
+     ▸ Làm gì: WY26.initVoteStorm({ multiplier, start, end, voteUrl })
+         • multiplier: 2 | 3 | 5 → chữ "Bão Vote x2", câu mô tả, hình chữ x2/x3/x5.
+         • start, end (kiểu Date): trước start → trạng thái "Sắp diễn ra" (nền trắng, đếm tới start);
+           từ start tới end → "Đang diễn ra" (nền đen, đếm tới end, có nút "Bình chọn ngay"); sau end → ẩn cả thanh. Tự chuyển trạng thái, không cần gọi lại.
+         • Đồng hồ: Giờ : Phút : Giây (giờ là TỔNG số giờ còn lại, có thể > 24).
+         • voteUrl (tùy chọn): link nút "Bình chọn ngay" (mặc định #de-cu).
+         • Thiếu/không hợp lệ multiplier, start hoặc end → không hiện gì, trả false.
+     ▸ Khi nào gọi: SAU KHI API trả lịch bão vote. Gọi lại được (vd. lịch đổi) — thanh cập nhật theo dữ liệu mới.
+     ===================================================================================================== -->
+    <script>
+      // ----- DATA MẪU (khi có API: thay bằng dữ liệu thật) -----
+      const voteStormStart = new Date(Date.now() + (14 * 3600 + 12 * 60 + 20) * 1000); // lúc bão vote BẮT ĐẦU
+      const voteStormEnd = new Date(voteStormStart.getTime() + 5 * 3600 * 1000); // lúc KẾT THÚC (5 tiếng sau)
+      WY26.initVoteStorm({ multiplier: 2, start: voteStormStart, end: voteStormEnd });
+    </script>
+    <!-- =====================================================================================================
+     [SCRIPT 3: Hero] — khung hero + chữ Wy26 + KV 3D "Incubator" (+ bảng chỉnh KV nếu trang có section#kv-editor)
+     ▸ WY26.initHero({ assets, three }) → Promise. assets: thư mục ảnh (cần assets/kv/logo.svg); three: link ES module three.js r170.
+         Tùy chọn khác: kv: false (hero không có 3D) · addons: thư mục addon three cùng bản (mặc định jsDelivr 0.170.0) · kvBg: màu nền KV (mặc định #f0f0f0 = màu khung trang).
+     ▸ Sau khi xong: WY26.celebrate() / WY26.gush() = phát xung năng lượng; WY26.tuneHeroKV({ x, y, zoom, scale, rotation }) = chỉnh khung KV bằng code.
+     ▸ Khi nào gọi: ngay khi tải trang, SAU script 1.
+     ===================================================================================================== -->
+    <script>
+      WY26.initHero({
+        assets: "assets/",
+        three: "https://event.mediacdn.vn/web_js/three.module.min.js"
+      });
+      // WY26.celebrate();   // ví dụ: bắn hiệu ứng ăn mừng (chỉ chạy sau khi initHero xong)
+    </script>
+
+    <!-- =====================================================================================================
+     [SCRIPT 4: Popup CHI TIẾT đề cử] — dùng cho: popup xem chi tiết 1 đề cử (div.modal.pop#pop-N; hiện chỉ có popup mẫu #pop-0)
+     ▸ Bấm TÊN đề cử trong thẻ Impact (data-wy-open="#pop-N") là tự mở — không cần gọi gì.
+     ▸ WY26.openPopupDetail(sel) — mở bằng code. sel = '#pop-N' (bỏ trống = '#pop-0'). Trả true nếu mở được, false (+ cảnh báo console) nếu không có popup đó.
+       Đóng: nút ✕ / nền / Esc (init() ở script 1 đã lo) hoặc WY26.closeModal().
+     ===================================================================================================== -->
+    <script>
+      // WY26.openPopupDetail();            // = WY26.openPopupDetail('#pop-0')
+      // WY26.openPopupDetail('#pop-3');    // khi sau này có nhiều popup
+    </script>
+
+    <!-- =====================================================================================================
+     [SCRIPT 5: Footer] — dùng cho: chân trang footer.ft#chan-trang (pa-1.8.0, Figma 4641:22069)
+     ▸ KHÔNG cần gọi gì: WY26.init() ở script 1 đã tự gắn initFooter() — nút "Bình chọn ngay" (rê → tách trái tim, nối cổ gooey)
+       + 3 nút mạng xã hội (màng gooey như thanh điều hướng #hnav). Chữ "WeYoung 2026" là thẻ <layered-type> — thư viện CDN tự chạy.
+     ▸ [pa-1.8.0] footer cũ dùng WY26.initPre() (chữ WebP động assets/lt/footer-*.webp). Trang không còn phần tử .pre[data-pre] nào nên đã bỏ lời gọi;
+       hàm vẫn giữ trong pa-wy26.js nếu sau này cần lại: WY26.initPre({ assets: "https://event.mediacdn.vn/assets/WeYoung2026/v1/" }).
+     ===================================================================================================== -->
+
+  </body>
+</html>

@@ -1,0 +1,221 @@
+/* =====================================================================================================
+   pa-phases.css — [pa-1.7.0] KHỐI 3 GIAI ĐOẠN: section.gd#giai-doan ([VIEW: Phases] trong pa-index.html), ngay TRÊN footer.
+   Figma 4585:13673 (khung 1440): 3 thẻ ngang, mỗi thẻ 477×280. Mọi toạ độ ảnh / chữ dưới đây lấy đúng Figma, tính trong thẻ 477×280.
+   Viền / khe theo quy ước khung của trang (style.css .frame / .phases cũ): khe --gap + viền đen --bw → cùng mép với các khối trên / dưới.
+   Dùng biến chung của style.css: --gap, --bw, --r, --bg (#f0f0f0), --g (#18e265). Đặt SAU pa-impact.css.
+   ===================================================================================================== */
+.gd {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: var(--gap);
+}
+
+/* ---------- thẻ ---------- */
+.gd-c {
+  --gd-w: 210px;     /* bề ngang cụm chữ (Figma) */
+  --gd-r: 26.33px;   /* lề phải cụm chữ (Figma) */
+  position: relative;
+  height: calc(280px + 2 * var(--bw));   /* phần nhìn thấy = 280px như Figma */
+  border: var(--bw) solid #000;
+  border-radius: var(--r);
+  overflow: hidden;
+  clip-path: inset(0 round var(--r));
+  isolation: isolate;
+  container-type: inline-size;   /* cho .gd-art đo bề ngang thẻ (100cqw) */
+  background: var(--bg);
+}
+.gd-c--2 {
+  --gd-w: 204px;
+  --gd-r: 23.67px;
+  background: var(--g);
+}
+.gd-c--3 {
+  --gd-w: 219.77px;
+  --gd-r: 22px;
+  background: #323232;
+}
+
+/* ---------- ảnh minh hoạ (trang trí, bên trái) ----------
+   Thẻ hẹp hơn 477px (màn < 1440 / cuộn ngang trên điện thoại) → cả cụm ảnh lùi sang trái đúng phần thiếu, giữ nguyên khoảng cách tới cụm chữ như Figma. */
+.gd-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translateX(min(0px, calc(100cqw - 477px)));
+}
+.gd-art img {
+  position: absolute;
+  max-width: none;
+}
+/* thẻ 1: ống nghiệm 263.88×439.73, xoay −7.79° */
+.gd-tube {
+  left: -51.86px;
+  top: -14.87px;
+  width: 263.88px;
+  height: 439.73px;
+  object-fit: cover;
+  transform: rotate(-7.79deg);
+}
+/* thẻ 2: bình cầu 215×316, lật ngang (Figma: lật dọc + xoay 180°), canh giữa theo chiều dọc */
+.gd-obj {
+  left: -0.33px;
+  top: -18px;
+  width: 215px;
+  height: 316px;
+  object-fit: cover;
+  object-position: bottom;
+  transform: scaleX(-1);
+}
+/* thẻ 3: cúp 295.03×590.05, xoay 12.69° */
+.gd-cup {
+  left: -56.59px;
+  top: -47.02px;
+  width: 295.03px;
+  height: 590.05px;
+  object-fit: cover;
+  transform: rotate(12.69deg);
+}
+/* 4 ngôi sao: SVG giữ cỡ gốc của file (24.46×24.59), xoay 24.27° quanh tâm — toạ độ = tâm Figma − nửa cỡ */
+.gd-star {
+  transform: rotate(24.27deg);
+}
+.gd-star--1 { left: 119.71px; top: 128.21px; }
+.gd-star--2 { left: 21.16px; top: 122.2px; }
+.gd-star--3 { left: 114.58px; top: 219.93px; }
+.gd-star--4 { left: 39.94px; top: 26.8px; }
+
+/* ---------- cụm chữ (bên phải, canh giữa dọc, cao 223: tiêu đề + mô tả ở trên, nhãn ngày ở đáy) ---------- */
+.gd-txt {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: var(--gd-r);
+  width: var(--gd-w);
+  height: 223px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.gd-hd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.gd-hd h3 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  color: #000;
+}
+.gd-hd p {
+  font-size: 14px;
+  line-height: 19.32px;
+  color: rgba(0, 0, 0, 0.6);
+}
+/* thẻ 3: tiêu đề là ảnh chữ (156.29×90.4), mô tả nhỏ màu sáng */
+.gd-gala img {
+  width: 156.29px;
+  height: auto;
+}
+.gd-c--3 .gd-hd p {
+  font-size: 12.16px;
+  line-height: 1.35;
+  color: #f0f0f0;
+}
+
+/* ---------- nhãn ngày ---------- */
+.gd-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 25px;
+  font-size: 19px;
+  line-height: 17.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.gd-c--1 .gd-tag {
+  align-self: stretch;
+  background: rgba(0, 0, 0, 0.15);
+  color: #fff;
+}
+.gd-c--2 .gd-tag {
+  background: #fff;
+  color: #000;
+}
+.gd-c--3 .gd-tag {
+  align-self: stretch;
+  height: 42px;
+  padding: 0 20px;
+  border: 2px solid #fff;
+  color: #fff;
+}
+
+/* ---------- ≤ 1100px: 3 thẻ thành hàng cuộn ngang, hít từng thẻ (như khối .phases cũ) ---------- */
+@media (max-width: 1100px) {
+  .gd {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gd::-webkit-scrollbar {
+    display: none;
+  }
+  .gd-c {
+    flex: 0 0 min(477px, 86vw);
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- ≤ 560px (điện thoại, thẻ ~335px): thu nhỏ ảnh (×0.78, neo mép trái) + cụm chữ hẹp lại 172px
+   → ảnh vẫn thấy rõ bên trái, mép phải ảnh luôn cách chữ ~14px (365 = 172 + 16 + 14 + 163 bề ngang ảnh đã thu). ---------- */
+@media (max-width: 560px) {
+  .gd-c {
+    --gd-w: 172px;
+    --gd-r: 16px;
+  }
+  .gd-art {
+    transform: translateX(min(0px, calc(100cqw - 365px))) scale(0.78);
+    transform-origin: 0 50%;
+  }
+  .gd-txt {
+    height: 204px;
+  }
+  .gd-hd {
+    gap: 8px;
+  }
+  .gd-hd h3 {
+    font-size: 20px;
+    line-height: 25px;
+  }
+  .gd-hd p {
+    font-size: 12.5px;
+    line-height: 1.38;
+  }
+  .gd-gala img {
+    width: 128px;
+  }
+  .gd-c--3 .gd-hd p {
+    font-size: 11px;
+  }
+  .gd-tag {
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 16px;
+    line-height: 16px;
+  }
+  .gd-c--3 .gd-tag {
+    height: 38px;
+    padding: 0 14px;
+  }
+}

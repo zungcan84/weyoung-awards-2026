@@ -1,0 +1,942 @@
+/* =====================================================================================================
+   pa-hero.css — UI HERO MỚI (pa-0.7.0), Figma "Hero / Laboratory 3D" (node 4311:10866, khung 1436×800)
+   Nhúng SAU style.css (chỉ thêm/ghi đè, không sửa style.css). Các phần:
+     1. Lề chung + logo/bản quyền góc dưới trái (.fx-logo, .fx-info)
+     2. Tiêu đề + giới thiệu cạnh logo Wy26 (.hero > .s-brand.h-head)
+     4. Thanh điều hướng (#hnav, .hn-*) — Figma 4382:23626 (pa-1.2.0), JS initHeroNav()
+     5. Thanh Bão vote (#voteStorm, .vs*) — 3 dạng, JS initVoteStorm()
+     6. Nút #bell "!" (trắng) — thu/bung thẻ Bão vote
+     7. Điện thoại: cụm logo + bản quyền cố định góc dưới trái, ẩn khi thẻ Bão vote mở (pa-1.9.0)
+     8. (cuối file) cầu goo trắng nối thẻ Bão vote với nút #bell
+   [pa-1.1.0] đã bỏ: phần 3 (CTA "Nhấn và giữ" .h-cta), menu hạng mục .s-menu, vị trí bảng #cards — HTML/JS tương ứng đã gỡ.
+   Biến do JS (initFrame) gắn lên #hero: --hs (hệ số theo khung 1436×800, ≤1), --wyb (đáy chữ Wy26, px từ mép trên màn hình).
+   ===================================================================================================== */
+
+html.lenis {
+  scroll-behavior: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- 1. lề + logo/bản quyền ---------- */
+@media (min-width: 761px) {
+  :root {
+    --edge: 24px; /* Figma: UI cách mép khung 22px + khe 2px */
+    --gut: 24px; /* [pa-1.5.0] khe giữa 2 cột của lưới 12 cột (lề = --edge) — JS heroGrid() đọc */
+  }
+  .fx .fx-logo {
+    display: block;
+    left: var(--edge);
+    bottom: calc(var(--edge) + 23px);
+  }
+  .fx .fx-logo img {
+    display: block;
+    width: auto;
+    height: 40px;
+  }
+  .fx .fx-info {
+    display: flex;
+    left: var(--edge);
+    bottom: var(--edge);
+    transform: none;
+    height: auto;
+    padding: 0;
+    gap: 6px;
+    align-items: center;
+    background: none;
+    border-radius: 0;
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .fx .fx-info .fx-dot {
+    display: block;
+    transform: rotate(-2.04deg);
+  }
+}
+
+/* ---------- 2. tiêu đề + giới thiệu ---------- */
+.hero > .s-brand.h-head {
+  left: calc(var(--edge) - var(--bz));
+  top: calc(var(--wyb, 200px) - var(--bz) + 32px);
+  bottom: auto;
+  width: var(--c4, 448px); /* [pa-1.5.0] = 4/12 cột lưới (JS initFrame gắn --c4 lên #hero ở desktop) */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #000;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero > .s-brand.h-head {
+    opacity: calc(1 - var(--hero-heading-fade, 0));
+    filter: blur(calc(var(--hero-heading-fade, 0) * 14px));
+  }
+}
+.h-head .h-title {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.hero > .s-brand.h-head p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  opacity: 0.6;
+}
+.hero > .s-brand.h-head .h-vote {
+  margin-top: 8px;
+  pointer-events: auto;
+}
+.hero > .s-brand.h-head .h-vote.is-on .ftv-c {
+  translate: 0 0;
+}
+.hero > .s-brand.h-head .h-vote.is-on .ftv-p {
+  translate: 66.3px 0;
+}
+.hero > .s-brand.h-head .h-vote.is-on .ftv-t {
+  translate: 34.3px 0;
+}
+/* [pa-1.5.0] cỡ chữ desktop: tiêu đề 32px (< 1440) / 40px (≥ 1440) · mô tả 14px (≤ 1440) / 16px (> 1440) */
+@media (min-width: 761px) {
+  .h-head .h-title {
+    font-size: 32px;
+  }
+}
+@media (min-width: 1440px) {
+  .h-head .h-title {
+    font-size: 40px;
+  }
+}
+@media (min-width: 1441px) {
+  .hero > .s-brand.h-head p {
+    font-size: 16px;
+  }
+}
+/* màn hẹp / dọc: khối tiêu đề xuống dưới chữ Wy26 */
+@media (max-width: 1000px) {
+  .hero > .s-brand.h-head {
+    left: calc(var(--edge) - var(--bz));
+    top: calc(var(--wyb, 200px) - var(--bz) + 32px);
+    width: var(--c4, min(448px, calc(100% - 2 * var(--edge))));
+    gap: 10px;
+  }
+  .hero > .s-brand.h-head .h-vote {
+    margin-top: 14px;
+  }
+}
+.hero[data-mode="port"] > .s-brand.h-head {
+  left: calc(var(--edge) - var(--bz));
+  top: calc(var(--wyb, 200px) - var(--bz) + 32px);
+  width: min(448px, calc(100% - 2 * var(--edge)));
+  gap: 10px;
+}
+.hero[data-mode="port"] > .s-brand.h-head .h-vote {
+  margin-top: 14px;
+}
+/* [pa-1.9.0] điện thoại (≤ 760) theo thiết kế mobile: tiêu đề 1 dòng 20px (ẩn <br>; HTML có khoảng trắng trước <br>), mô tả 14px,
+   khối tiêu đề cách đáy logo Wy26 20px (--wyb = đáy phần chữ thật, JS layoutWy), nút "Bình chọn ngay" cách mô tả 20px.
+   (trước pa-1.9.0: tiêu đề 18px 2 dòng, mô tả 12px, cách logo 32px) */
+@media (max-width: 760px) {
+  .h-head .h-title {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+  .h-head .h-title br {
+    display: none;
+  }
+  .hero > .s-brand.h-head p {
+    font-size: 14px;
+  }
+  .hero[data-mode] > .s-brand.h-head {
+    top: calc(var(--wyb, 200px) - var(--bz) + 20px);
+  }
+  .hero[data-mode] > .s-brand.h-head .h-vote {
+    margin-top: 10px;
+  }
+  /* [pa-1.9.2] lớp gradient màu nền phủ lên KV (dây) phía sau logo + tiêu đề + mô tả + nút → chữ dễ đọc. Là ::before của khối chữ
+     (z-index −1 trong khối, khối z 3 nằm trên KV) → mờ dần / nhoè theo khối chữ khi cuộn (--hero-heading-fade), cuộn xong KV hiện trọn.
+     Phủ từ đỉnh hero tới dưới nút 90px: đặc 90% (màu #ececec = màu đầu gradient nền KV, BG_DEMO) tới ngang nút rồi nhạt dần về trong suốt. */
+  .hero > .s-brand.h-head::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: calc(-1 * (var(--edge) - var(--bz)));
+    right: -40px;
+    top: calc(-1 * (var(--wyb, 200px) - var(--bz) + 20px));
+    bottom: -90px;
+    background: linear-gradient(
+      to bottom,
+      rgba(236, 236, 236, 0.9) 0%,
+      rgba(236, 236, 236, 0.9) calc(100% - 150px),
+      rgba(236, 236, 236, 0.6) calc(100% - 80px),
+      rgba(236, 236, 236, 0) 100%
+    );
+    pointer-events: none;
+  }
+}
+
+/* ---------- 4. thanh điều hướng (pa-1.2.0) — Figma "Navigation" 4382:23626 (mở, 183×230) ----------
+   Hàng trên dùng cùng membrane goo ở cả default và expanded; giữ khe 6px giữa các nút.
+   Khối .hn-menu (cách hàng trên 10px, canh phải): cổ 28×15 nối nút ✕ → "Hạng mục giải thưởng" → gooey ngang 32×10 → "Hội đồng" → gooey ngang → "Thể lệ".
+   Bung/thu: từng mảnh lần lượt theo --o (0 = cổ nối dưới ✕ … 5 = "Thể lệ") — cổ/gooey "chảy" xuống (scaleY), viên nở ra từ mép trên. */
+.fx .hnav {
+  left: auto;
+  right: var(--edge);
+  top: var(--edge);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: max-content;
+  pointer-events: none; /* chỉ các nút nhận chuột; khoảng trống quanh menu không chặn hero */
+  z-index: 8;
+}
+.hn-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+}
+.hn-goo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 1;
+}
+.hnav.has-membrane .hn-neck,
+.hnav.has-membrane .hn-gn {
+  visibility: hidden;
+}
+.hn-goo-fill {
+  fill: #000;
+  transition: fill 0.18s;
+}
+.hn-goo-fill.is-highlighted {
+  fill: var(--g);
+}
+.hn-goo-stop {
+  stop-color: #000;
+  transition: stop-color 0.18s;
+}
+.hn-goo-stop.is-highlighted {
+  stop-color: var(--g);
+}
+.hnav .hn-row > * {
+  flex: none;
+  margin-right: 6px;
+}
+.hnav .hn-row > :last-child {
+  margin-right: 0;
+}
+.hn-i {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 25px;
+  background: #000;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 17.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  translate: 0 0;
+  transition: color 0.18s, translate 0.22s ease;
+}
+.hnav.has-membrane .hn-i {
+  background: transparent;
+}
+.hn-i.is-highlighted {
+  color: #000;
+}
+.hn-i.is-highlighted::after {
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  content: "";
+}
+.hn-i img:not(.hn-av) {
+  filter: brightness(1);
+  transition: filter 0.18s;
+}
+.hn-i.is-highlighted img:not(.hn-av) {
+  filter: brightness(0);
+}
+.hn-i:focus-visible {
+  outline: 2px solid var(--g);
+  outline-offset: 2px;
+}
+/* gooey nối (ảnh SVG Figma, kéo giãn vào đúng ô như Figma: preserveAspectRatio="none") */
+.hn-gn,
+.hn-neck {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.hn-gn img,
+.hn-neck img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.hn-gn {
+  width: 32px;
+  height: 10px;
+}
+.hn-neck {
+  position: absolute;
+  top: -15px;
+  right: 66.4px; /* Figma: left 88.6px trong khối rộng 183px → luôn nằm dưới nút ✕ (vé co giãn bên trái không ảnh hưởng) */
+  width: 28px;
+  height: 15px;
+}
+.hn-ticket {
+  gap: 6px;
+  padding: 0 16px;
+}
+.hn-ticket img {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.hn-ticket b {
+  font-weight: 700;
+}
+.hn-burger {
+  width: 50px;
+}
+.hn-burger img {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 22px;
+  height: 22px;
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1),
+    filter 0.18s;
+}
+.hn-burger .hn-ic-x {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.hnav.open .hn-ic-menu {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.hnav.open .hn-ic-x {
+  opacity: 1;
+  transform: none;
+}
+.hn-user {
+  width: 50px;
+  padding: 4px;
+}
+.hn-user .hn-av {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 70px;
+  object-fit: cover;
+}
+/* khối menu */
+.hn-menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  visibility: hidden;
+  transition: visibility 0s 0.45s;
+}
+.hnav.open .hn-menu {
+  visibility: visible;
+  transition: none;
+}
+.hn-sub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hn-link {
+  padding: 0 20px;
+}
+/* chuyển động bung/thu */
+.hn-neck,
+.hn-gn {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.16s cubic-bezier(0.5, 0, 0.75, 0) calc((5 - var(--o)) * 32ms);
+}
+.hn-menu .hn-link {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.55, 0.25);
+  transform-origin: 50% 0;
+  transition:
+    transform 0.22s cubic-bezier(0.5, 0, 0.75, 0) calc((5 - var(--o)) * 32ms),
+    opacity 0.14s calc((5 - var(--o)) * 32ms + 0.08s),
+    color 0.18s,
+    translate 0.22s ease;
+}
+.hnav.open .hn-neck,
+.hnav.open .hn-gn {
+  transform: none;
+  transition: transform 0.24s cubic-bezier(0.3, 1.3, 0.5, 1) calc(var(--o) * 55ms);
+}
+.hnav.open .hn-menu .hn-link {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.55s cubic-bezier(0.3, 1.45, 0.5, 1) calc(var(--o) * 55ms),
+    opacity 0.12s calc(var(--o) * 55ms),
+    color 0.18s,
+    translate 0.22s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-neck,
+  .hn-gn,
+  .hn-i,
+  .hn-menu .hn-link,
+  .hn-i img,
+  .hn-goo-fill,
+  .hn-goo-stop {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+@media (max-width: 760px) {
+  .fx .hnav {
+    top: 14px;
+    right: 14px;
+  }
+  /* [pa-1.9.0] điện thoại: bỏ nút vé — hàng trên chỉ còn ☰ + avatar (JS initHeroNav bỏ qua nút có bề rộng 0 khi vẽ màng goo) */
+  .hnav .hn-ticket {
+    display: none;
+  }
+}
+
+/* ---------- 5. thanh Bão vote ----------
+   3 dạng (JS initVoteStorm gắn class): (1) mặc định — viên thu gọn · (2) .open — thẻ mở rộng · (3) .gone — thẻ thu vào nút "!" (#bell), chỉ còn nút. */
+.fx .vs {
+  left: auto;
+  top: auto;
+  right: calc(var(--edge) + 56px);
+  bottom: var(--edge);
+  width: 310px;
+  height: 50px;
+  border: 0;
+  border-radius: 32px;
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+  transform-origin: 100% 50%;
+  transition:
+    height 0.5s cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 0.5s cubic-bezier(0.3, 1.15, 0.5, 1),
+    transform 0.5s cubic-bezier(0.3, 1.15, 0.5, 1),
+    opacity 0.2s,
+    visibility 0s,
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.fx .vs[hidden] {
+  display: none;
+}
+/* (3) thu vào nút "!": co về bề rộng 1 nút, trượt sang phải chồng lên nút rồi mờ hẳn */
+.fx .vs.gone {
+  width: 50px;
+  opacity: 0;
+  transform: translateX(56px) scale(0.9);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    height 0.35s cubic-bezier(0.5, 0, 0.3, 1),
+    width 0.4s cubic-bezier(0.6, 0, 0.3, 1),
+    transform 0.4s cubic-bezier(0.6, 0, 0.3, 1),
+    opacity 0.18s 0.22s,
+    visibility 0s 0.4s,
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.vs.gone .vs-c,
+.vs.gone .vs-x {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.vs[data-state="live"] {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+.vs .vs-live,
+.vs[data-state="live"] .vs-soon {
+  display: none;
+}
+.vs[data-state="live"] .vs-live {
+  display: block;
+}
+.vs img {
+  display: block;
+  flex: none;
+}
+/* thu gọn */
+.vs-c {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 0 15px 0 19px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.25s 0.15s;
+}
+.vs.open .vs-c {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.vs-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.vs-name > b[data-vs-title] {
+  display: block;
+  line-height: 1;
+  margin: 0;
+}
+.vs-cdc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.vs-cdc small,
+.vs-time small {
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.6);
+}
+.vs-hms {
+  display: flex;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1;
+  color: #15c257;
+}
+.vs-hms b {
+  font-weight: 700;
+}
+.vs[data-state="live"] .vs-cdc small,
+.vs[data-state="live"] .vs-time small {
+  color: #f0f0f0;
+}
+.vs[data-state="live"] .vs-hms {
+  color: var(--g);
+}
+.vs-arr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.vs-c .vs-arr img {
+  transform: scaleY(-1); /* thu gọn: mũi tên ▲ (mở rộng) */
+}
+/* mở rộng */
+.vs-x {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.vs.open .vs-x {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.3s 0.12s;
+}
+.vs-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 25px;
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  line-height: 17.5px;
+  font-weight: 700;
+}
+.vs[data-state="live"] .vs-tag {
+  background: #313131;
+  color: #f0f0f0;
+}
+.vs-close {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.vs-mid {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.vs-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vs-tt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.vs-tt b {
+  font-weight: 700;
+}
+.vs-txt p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(0, 0, 0, 0.5);
+}
+.vs[data-state="live"] .vs-txt p {
+  color: rgba(255, 255, 255, 0.69);
+}
+.vs-mult {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.vs-mult span {
+  position: absolute;
+}
+.vs-mult img {
+  position: absolute;
+  max-width: none;
+}
+.vs-time {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-weight: 700;
+}
+.vs-time small {
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+.vs-tm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.vs-tm span {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ln);
+  border-radius: 20px;
+  font-size: 16px;
+  line-height: 1;
+}
+.vs-tm i {
+  font-style: normal;
+  font-size: 14px;
+  color: #606060;
+}
+.vs[data-state="live"] .vs-tm span {
+  border-color: rgba(255, 255, 255, 0.33);
+  color: #f0f0f0;
+}
+.vs[data-state="live"] .vs-tm i {
+  color: var(--g);
+}
+.vs-go {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 25px;
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  /* Figma: conic gradient xanh dương → xanh lá → trắng, tâm phía trên giữa nút */
+  background: conic-gradient(
+    from 90deg at 50% -22%,
+    #fff 0%,
+    #c5f8d9 6.25%,
+    #8cf1b2 12.5%,
+    #6fed9f 15.625%,
+    #52e98c 18.75%,
+    #35e678 21.875%,
+    #18e265 25%,
+    #30ce8c 31.25%,
+    #48bab2 37.5%,
+    #60a7d9 43.75%,
+    #7993ff 50%,
+    #a3b0e6 62.5%,
+    #ccc 75%,
+    #fff 100%
+  );
+  transition: transform 0.25s;
+}
+.vs-go:hover {
+  transform: translateY(-2px);
+}
+.vs[data-state="live"] .vs-go {
+  display: flex;
+}
+@media (max-width: 760px) {
+  /* [pa-1.9.2] viên (expand) + thẻ đầy đủ (dropdown) rộng hết màn trừ 2 lề và nút "!" (khe 6px) — trước: tối đa 310px */
+  .fx .vs {
+    width: calc(100% - 2 * var(--edge) - 56px);
+  }
+  .vs-name {
+    font-size: 16px;
+    gap: 8px;
+  }
+}
+
+/* ---------- 6. nút #bell "!" (trắng, viền mờ) — thu thẻ Bão vote vào nút / bung lại. Icon "!" luôn hiện (pa-1.2.0 bỏ icon ✕) ---------- */
+.fx .bell {
+  width: 50px;
+  height: 50px;
+  background: #fff;
+  border: 0;
+}
+.fx .bell img {
+  display: block;
+}
+.fx .bell[aria-expanded] .i-info {
+  display: block; /* style.css ẩn icon khi aria-expanded="true" — ở đây luôn hiện */
+}
+
+/* ---------- 7. điện thoại: CỤM LOGO + BẢN QUYỀN cố định góc dưới trái (pa-1.9.0, thay logo nhỏ .h-logo trong hero)
+   [pa-1.9.1] chỉ hiện ở đầu trang (chưa cuộn) và khi cuộn hết footer — giữa trang ẩn (class .fx-away do JS initFxAway gắn).
+   Logo 31px, bên dưới 2 dòng bản quyền 11px (© … / Chính sách bảo mật).
+   Thẻ Bão Vote đang mở — viên (1) hoặc thẻ đầy đủ (2), tức #voteStorm không .gone / không [hidden] — thì cụm ẩn (thẻ chiếm đúng chỗ đó);
+   thu thẻ về nút "!" (3) → cụm hiện lại. Mặc định điện thoại là (3) (JS initVoteStorm). Desktop không đổi. ---------- */
+@media (max-width: 760px) {
+  .h-logo {
+    display: none;
+  }
+  .fx .fx-logo {
+    display: block;
+    left: var(--edge);
+    bottom: calc(var(--edge) + 41px);
+  }
+  .fx .fx-logo img {
+    display: block;
+    width: auto;
+    height: 31px;
+  }
+  .fx .fx-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    left: var(--edge);
+    bottom: var(--edge);
+    transform: none;
+    height: auto;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    font-size: 11px;
+    line-height: 16.5px;
+    white-space: nowrap;
+  }
+  .fx .fx-logo,
+  .fx .fx-info {
+    transition: opacity 0.3s 0.1s, visibility 0s;
+  }
+  /* [pa-1.9.1] + .fx-away (JS initFxAway): đang cuộn giữa trang → ẩn; chỉ hiện ở đầu trang và khi cuộn hết footer */
+  .fx.fx-away > .fx-logo,
+  .fx.fx-away > .fx-info,
+  .fx:has(> .vs:not([hidden]):not(.gone)) > .fx-logo,
+  .fx:has(> .vs:not([hidden]):not(.gone)) > .fx-info {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s, visibility 0s 0.15s;
+  }
+}
+
+/* ---------- 8. Cầu nối thanh Bão Vote với nút "!" ---------- */
+.fx .vs-goo {
+  position: absolute;
+  right: calc(var(--edge) + 36px);
+  bottom: calc(var(--edge) + 7px);
+  width: 34px;
+  height: 36px;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+.vs:not([hidden], .gone) + .vs-goo {
+  opacity: 1;
+  transition-delay: 0.2s;
+}
+.vs-goo-start {
+  stop-color: #fff;
+  transition: stop-color 0.3s;
+}
+.vs[data-state="live"] + .vs-goo .vs-goo-start {
+  stop-color: #000;
+}
+.fx .vs { z-index: 4; }
+
+/* ---------- 9. bọt khí gooey ở đáy hero (pa-1.4.0) — JS initHeroBubbles() chèn .h-bub > canvas vào #hero, ngay trên KV 3D, dưới chữ (.h-head z 3).
+   --hb-h: cao vùng bọt (tính từ đáy hero) · --hb-pad: canvas tràn ra trái / phải / dưới (vòng sát mép không bị shader san phẳng; khung hero cắt bo góc). */
+.hero {
+  --hb-h: 62%;
+  --hb-pad: 120px;
+}
+.hero > .h-bub {
+  position: absolute;
+  left: calc(-1 * var(--hb-pad));
+  right: calc(-1 * var(--hb-pad));
+  bottom: calc(-1 * var(--hb-pad));
+  height: calc(var(--hb-h) + var(--hb-pad));
+  z-index: 1;
+  pointer-events: none;
+}
+.h-bub canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 760px) {
+  .hero {
+    --hb-h: 48%;
+    --hb-pad: 80px;
+  }
+}
+.fx .bell { z-index: 5; }
+
+/* ---------- 10. chữ gooey theo cuộn (pa-1.5.4) — JS initGooeyText() tách chữ thành .gt-w (từ) > .gt-c (ký tự), chữ gốc giữ trong .wy-sr ---------- */
+.gt {
+  position: relative; /* mốc đo vị trí ký tự (offsetLeft / offsetTop) */
+}
+.gt .gt-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.gt .gt-c {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.wy-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 10b. (pa-1.6.0 → 1.6.1) mờ → rõ khi vào khung nhìn: mô tả, cụm chữ "Impact Awards", nút, số đề cử…
+   JS initGooeyText() gắn class .wy-bt; vào khung nhìn thêm .is-in + transition-delay inline (lần lượt theo vị trí trên màn hình); ra khỏi thì bỏ → lần sau chạy lại. */
+/* animation (không dùng transition): nút có transition riêng cho hover (vd. .ia-btn, .ni-vote) sẽ đè mất transition của filter. --bt-d = trễ (JS). */
+.wy-bt {
+  filter: blur(14px) opacity(0);
+}
+.wy-bt.is-in {
+  animation: wy-bt-in 1.1s cubic-bezier(0.22, 0.7, 0.2, 1) var(--bt-d, 0s) both;
+}
+@keyframes wy-bt-in {
+  from { filter: blur(14px) opacity(0); }
+  to { filter: blur(0) opacity(1); }
+}
+
+/* ---------- 11. (pa-1.6.0) lớp phủ sau màn loading — JS initLoader() chèn .wy-veil ngay dưới #wy-loader khi gỡ màn loading:
+   màu ghi trùng nền trang (--bg) + làm mờ nội dung phía sau → tan dần (độ đục + độ mờ giảm) → hiện toàn bộ nội dung, rồi tự gỡ. ---------- */
+.wy-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483599;
+  pointer-events: none;
+  background: rgba(240, 240, 240, 0.82);
+  -webkit-backdrop-filter: blur(36px);
+  backdrop-filter: blur(36px);
+  transition:
+    opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-backdrop-filter 1s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.wy-veil.off {
+  opacity: 0;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wy-bt, .wy-bt.is-in { filter: none; animation: none; }
+  .wy-veil { transition: opacity 0.2s; }
+}

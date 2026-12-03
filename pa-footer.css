@@ -1,0 +1,398 @@
+/* =====================================================================================================
+   pa-footer.css — [pa-1.8.0] CHÂN TRANG mới: footer.frame.ft#chan-trang — Figma 4641:22069 (khung 1436×880)
+   Đặt SAU pa-phases.css. Không dùng class .ftr cũ của style.css (tránh rule cũ: min-height 880, padding 104px…).
+     1. Khung: cao đúng 1 màn hình, nền radial gradient (xám → xanh lá → xanh dương ở đáy), xếp dọc giữa.
+     2. Chữ động "WeYoung 2026" (<layered-type> .ft-wy) — Figma ảnh 730×420, cách mép trên 41px.
+     3. Thông điệp 2 dòng (.ft-msg, chữ 24px + 2 hình nhỏ) + nút "Bình chọn ngay" (.ft-vote).
+     4. 3 nút mạng xã hội (.ft-soc) — viên trắng 63px nối gooey.
+     5. Lớp màng goo dùng chung (JS gooMembrane() trong initFooter chèn svg.ftg-layer): .ftg-fill (viên), .ftg-stop (cổ nối).
+   Vị trí theo Figma ở khung cao 880: chữ 41→461 · khe 24 · thông điệp + nút 485→639 · khe 155 · mạng xã hội 794→857 · đáy 23.
+   Màn cao / thấp hơn: ô chữ co giãn theo chiều cao khung (--ft-wy-h = 47.75%, tối đa 600px; hẹp thì theo bề ngang),
+   khoảng trống còn lại chia 41 : 155 (trên chữ : trên mạng xã hội) như Figma.
+   [pa-1.9.2] Điện thoại (≤ 760): bố cục riêng theo ảnh ref mobile — xem khối cuối file.
+   ===================================================================================================== */
+
+/* ---------- 1. khung ---------- */
+.ft {
+  --ft-wy-h: clamp(180px, calc((100vh - 4px) * 0.4775), 600px); /* cao ô chữ = 420/880 chiều cao khung như Figma (420px khi khung cao 880) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: calc(100vh - 2 * var(--gap));
+  min-height: 600px;
+  padding: 0 24px 23px;
+  text-align: center;
+  /* Figma: radial gradient tâm trên giữa (718, −188.5), bán kính 3153 × 1457 trên khung 1436×880 — giãn theo khung như ảnh nền Figma */
+  background: radial-gradient(
+    219.57% 165.57% at 50% -21.42%,
+    #ededed 13.152%,
+    #e8f0ec 45.947%,
+    #bdf7d0 57.802%,
+    #8effb2 64.232%,
+    #7ec0e0 77.537%
+  );
+}
+.ft::before {
+  content: "";
+  flex: 41 1 0; /* khoảng trên chữ: 41 phần (Figma 41px) */
+  min-height: 24px;
+}
+/* nội dung nằm TRÊN lớp bọt khí gooey */
+.ft-wyb,
+.ft-mid,
+.ft-soc {
+  z-index: 1;
+}
+.ft-mid {
+  position: relative;
+}
+
+/* ---------- 1b. [pa-1.8.2] bọt khí gooey ở đáy footer — BẢN SAO bọt khí đáy hero (pa-hero.css mục 9, cùng số đo).
+   JS initFooter() gọi initHeroBubbles({ el: footer }) → chèn .h-bub > canvas làm con đầu của footer (nằm dưới nội dung, không nhận chuột).
+   --hb-h: cao vùng bọt (tính từ đáy footer) · --hb-pad: canvas tràn ra trái / phải / dưới (vòng sát mép không bị shader san phẳng; khung bo góc cắt phần thừa). */
+.ft {
+  --hb-h: 70%; /* [pa-1.8.4] PA1: bọt to trôi lên cao hơn hero (hero 62%) */
+  --hb-pad: 120px;
+}
+.ft > .h-bub {
+  position: absolute;
+  left: calc(-1 * var(--hb-pad));
+  right: calc(-1 * var(--hb-pad));
+  bottom: calc(-1 * var(--hb-pad));
+  height: calc(var(--hb-h) + var(--hb-pad));
+  z-index: 0;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .ft {
+    --hb-h: 60%;
+    --hb-pad: 80px;
+  }
+}
+
+/* ---------- 2. chữ động WeYoung 2026 ----------
+   .ft-wyb = ô ảnh Figma 730.43 × 420.16 (giữ chỗ trong bố cục). Thư viện tự co chữ vừa khung và chừa lề cho nhịp "thở" → chữ nhỏ hơn ảnh Figma ~1.25 lần,
+   nên thẻ <layered-type> .ft-wy to hơn ô 24.5% mỗi chiều (tràn đều ra ngoài, không đẩy bố cục) và nhích lên 3% để tâm chữ trùng tâm ảnh Figma. */
+.ft-wyb {
+  position: relative;
+  flex: none;
+  width: min(100%, calc(var(--ft-wy-h) * 1.7385));
+  aspect-ratio: 730.43 / 420.16;
+}
+.ft-wy {
+  position: absolute;
+  inset: -12.25%;
+  translate: 0 -3%;
+}
+
+/* ---------- 3. thông điệp + nút "Bình chọn ngay" ---------- */
+.ft-mid {
+  flex: 155 1 auto; /* phần trống bên dưới nút: 155 phần (Figma 155px) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+  padding-bottom: 24px;
+}
+.ft-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1667em; /* 4px */
+  font-size: min(24px, 4.6vw);
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+.ft-ln {
+  display: flex;
+  align-items: center;
+  gap: 0.4167em; /* 10px */
+  white-space: nowrap;
+}
+/* hình nhỏ giữa chữ: ô theo Figma (cao 28px), ảnh tràn ra ngoài ô theo inset âm của Figma */
+.ft-art {
+  position: relative;
+  flex: none;
+  height: 1.1667em;
+}
+.ft-art img {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+.ft-art--u {
+  width: 1.9583em; /* 47 × 28 */
+}
+.ft-art--u img {
+  inset: -5.71% -3.41% -5.71% -3.4%;
+  width: 106.81%;
+  height: 111.42%;
+}
+.ft-art--f {
+  width: 3.3038em; /* 79.291 × 28 */
+}
+.ft-art--f img {
+  inset: -4.29% -1.51% -4.29% -1.52%;
+  width: 103.03%;
+  height: 108.58%;
+}
+
+/* nút "Bình chọn ngay": Figma 180×54, nền xanh, tim 22px cách trái 24px, chữ 14px cách trái 56px.
+   Rê chuột (.is-on — JS): tim tách ra thành nút tròn 54px bên trái, khe 5px nối cổ gooey; viên chữ còn 148px. Cả cụm giữ tâm cũ (tràn đều 2 bên).
+   Không JS: nền xanh vẽ bằng .ftv-p, không có hiệu ứng rê. Có JS (.has-membrane): nền do svg.ftg-layer vẽ, .ftv-p / .ftv-c chỉ là khung để đo. */
+.ft-vote {
+  --ftg: var(--g);
+  --ftv-ease: cubic-bezier(0.3, 1.3, 0.5, 1); /* bung: có nảy như thanh Bão vote */
+  --ftv-dur: 0.55s;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: block;
+  width: 180px;
+  height: 54px;
+  color: #000;
+  font-size: 14px;
+  line-height: 17.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 27px;
+  transition: color 0.2s;
+}
+.ft-vote.is-on {
+  --ftg: #000;
+  --ftv-ease: cubic-bezier(0.3, 1.3, 0.5, 1);
+  color: var(--g);
+}
+.ft-vote:not(.is-on) {
+  --ftv-ease: cubic-bezier(0.5, 0, 0.3, 1.15); /* thu: hút về nhanh, chạm nhẹ */
+  --ftv-dur: 0.45s;
+}
+.ftv-p,
+.ftv-c,
+.ftv-t {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  translate: 0 0;
+  transition: translate var(--ftv-dur) var(--ftv-ease), width var(--ftv-dur) var(--ftv-ease), background-color 0.2s;
+}
+.ftv-p {
+  left: 0;
+  width: 180px;
+  height: 54px;
+  border-radius: 27px;
+  background: var(--ftg);
+}
+.ftv-c {
+  left: 8px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ftv-ic {
+  display: block;
+  width: 22px;
+  height: 22px;
+  background: currentColor; /* tim tô theo màu chữ: đen → xanh khi rê */
+  -webkit-mask: url("assets/ft/heart.svg") center / 22px 22px no-repeat;
+  mask: url("assets/ft/heart.svg") center / 22px 22px no-repeat;
+}
+.ftv-t {
+  left: 56px;
+  top: 18px;
+}
+.ft-vote.has-membrane .ftv-p {
+  background: transparent;
+}
+/* trạng thái bung: tim −21.15px (tròn 54 ở −13.15), viên chữ bắt đầu ở 45.15 rộng 148, chữ +13.15px */
+.ft-vote.is-on .ftv-c {
+  translate: -21.15px 0;
+}
+.ft-vote.is-on .ftv-p {
+  translate: 45.15px 0;
+  width: 148px;
+}
+.ft-vote.is-on .ftv-t {
+  translate: 13.15px 0;
+}
+.ft-vote:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 4px;
+}
+
+/* ---------- 4. 3 nút mạng xã hội ---------- */
+.ft-soc {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.fts-i {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 63px;
+  height: 63px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  translate: 0 0;
+  transition: translate 0.22s ease, color 0.18s;
+}
+.ft-soc.has-membrane .fts-i {
+  background: transparent;
+}
+/* [pa-1.8.1] rê: viên ĐEN, logo XANH (Figma: viên trắng, logo đen lúc nghỉ) */
+.fts-i.is-hi {
+  color: var(--g);
+}
+/* logo = mask của ảnh SVG Figma, tô bằng màu chữ của nút */
+.fts-ic {
+  display: block;
+  width: 30.24px;
+  height: 30.24px;
+  background: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.fts-ic--fb {
+  -webkit-mask-image: url("assets/ft/facebook.svg");
+  mask-image: url("assets/ft/facebook.svg");
+}
+.fts-ic--tt {
+  -webkit-mask-image: url("assets/ft/tiktok.svg");
+  mask-image: url("assets/ft/tiktok.svg");
+}
+.fts-ic--th {
+  -webkit-mask-image: url("assets/ft/threads.svg");
+  mask-image: url("assets/ft/threads.svg");
+}
+.fts-i.is-hi::after {
+  /* vùng rê rộng thêm 5px — nút bên cạnh dạt ra không làm mất trạng thái rê */
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  content: "";
+}
+.fts-i:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+/* cổ nối gooey Figma 12.6×63, chồng 3.78px lên mỗi nút (khe giữa 2 nút 5.04px) — chỉ dùng khi chưa có JS */
+.fts-gn {
+  position: relative;
+  flex: none;
+  width: 12.6px;
+  height: 63px;
+  margin: 0 -3.78px;
+}
+.fts-gn img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.ft-soc.has-membrane .fts-gn {
+  visibility: hidden;
+}
+
+/* ---------- 5. màng goo (JS gooMembrane) — cùng bộ lọc #hn-goo với thanh điều hướng ---------- */
+.ftg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ftg-fill {
+  fill: var(--ftg, #fff);
+  transition: fill 0.2s;
+}
+.ftg-stop {
+  stop-color: var(--ftg, #fff);
+  transition: stop-color 0.2s;
+}
+.ft-soc .ftg-fill {
+  fill: #fff;
+}
+.ft-soc .ftg-stop {
+  stop-color: #fff;
+}
+.ft-soc .ftg-fill.is-hi {
+  fill: #000;
+}
+.ft-soc .ftg-stop.is-hi {
+  stop-color: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ftv-p,
+  .ftv-c,
+  .ftv-t,
+  .fts-i,
+  .ftg-fill,
+  .ftg-stop {
+    transition-duration: 0s !important;
+  }
+}
+
+/* ---------- màn nhỏ ---------- */
+/* < 1000px: thanh Bão vote cố định góc dưới phải chạm hàng mạng xã hội → đẩy hàng lên trên thanh */
+@media (max-width: 1000px) {
+  .ft {
+    padding-bottom: 92px;
+  }
+}
+/* điện thoại: chừa chỗ cho chữ Wy26 nhỏ + thanh điều hướng cố định ở mép trên */
+@media (max-width: 760px) {
+  .ft {
+    --ft-wy-h: clamp(150px, calc(100vh - 520px), 420px);
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .ft::before {
+    min-height: 84px;
+  }
+}
+/* [pa-1.9.2] ĐIỆN THOẠI — làm lại theo ảnh ref mobile của người dùng: chữ "WeYoung 2026" → thông điệp 2 dòng → nút "Bình chọn ngay"
+   → (khe 40px) → 3 nút mạng xã hội, cả cụm liền nhau ở phần trên-giữa; phần dưới để trống cho bọt khí + cụm logo / bản quyền + nút "!".
+   Thông điệp: khối rộng 300px, chữ 16px (trước: min(24px, 4.6vw) ≈ 18px). Khoảng trống trên : dưới = 1 : 1.7 (ref ≈ 108 : 181 px),
+   tối thiểu 84px (chữ Wy26 + nav cố định) / 110px (cụm logo + nút "!" cố định ở đáy). Trước pa-1.9.2: mạng xã hội nằm sát đáy footer. Desktop không đổi. */
+@media (max-width: 760px) {
+  .ft {
+    padding-bottom: 0;
+  }
+  .ft::before {
+    flex: 1 1 0;
+  }
+  .ft::after {
+    content: "";
+    flex: 1.7 1 0;
+    min-height: 110px;
+  }
+  .ft-mid {
+    flex: none;
+    padding-bottom: 0;
+  }
+  .ft-msg {
+    width: 300px;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .ft-soc {
+    margin-top: 40px;
+  }
+}

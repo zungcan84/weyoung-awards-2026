@@ -2890,8 +2890,11 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     { const setPR = renderer.setPixelRatio.bind(renderer); renderer.setPixelRatio = (v) => { manualRatio = v; setPR(v); }; }
     const targetRatio = (w, h) => {
       if (manualRatio) return manualRatio;
-      const cap = Math.min(1.7, Math.max(1, devicePixelRatio || 1), Math.max(1, Math.sqrt(KV_PX_BUDGET / Math.max(1, w * h))));
-      return Math.max(Math.min(cap, .8), Math.round(cap * qScale * 100) / 100);
+      // [pa-1.9.13] màn nét cao (dpr ≥ 1.5): tự thích ứng KHÔNG giảm dưới 1.5 (trước: tới 0.8 → iPhone vẽ chậm hơn 55fps là KV mờ hẳn; localhost không bị vì
+      // bản chỉnh lưu "Độ phân giải preview" 1.5 = khoá cứng 1.5). Điện thoại (≤ 760px, canvas nhỏ): trần 2 thay vì 1.7.
+      const dpr = Math.max(1, devicePixelRatio || 1);
+      const cap = Math.min(w <= 760 ? 2 : 1.7, dpr, Math.max(1, Math.sqrt(KV_PX_BUDGET / Math.max(1, w * h))));
+      return Math.max(Math.min(cap, dpr >= 1.5 ? 1.5 : .8), Math.round(cap * qScale * 100) / 100);
     };
     let kv;
     try { kv = await buildIncubatorKV(THREE, A, renderer, { svg: (opts.assets || 'assets/') + 'kv/logo.svg', bg: opts.bg }); }
@@ -3257,7 +3260,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       celebrate() { kv.pulse(); }, gush() { kv.pulse(); },
       hold(v) { held = !!v; kick(); },
       tune: applyTuning,
-      state() { return { spinGain: +spinGain.toFixed(3), pointer: !!ptr, tilt: [+pivot.rotation.x.toFixed(4), +pivot.rotation.y.toFixed(4)], cam: kv.camera.position.toArray().map((v) => +v.toFixed(3)) }; },   // [pa-1.9.7] đọc trạng thái (kiểm tra)
+      state() { return { ratio: renderer.getPixelRatio(), qScale, spinGain: +spinGain.toFixed(3), pointer: !!ptr, tilt: [+pivot.rotation.x.toFixed(4), +pivot.rotation.y.toFixed(4)], cam: kv.camera.position.toArray().map((v) => +v.toFixed(3)) }; },   // [pa-1.9.7] đọc trạng thái (kiểm tra)
       dispose() { setEditing(false); disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); if (controls) controls.dispose(); if (editor) editor.gui.destroy(); if (panel) panel.classList.remove('ready', 'in-view'); renderer.dispose(); cv.remove(); },
       get disposed() { return disposed; },
     };

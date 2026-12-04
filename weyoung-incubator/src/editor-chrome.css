@@ -1,0 +1,107 @@
+/* =====================================================================================================
+   editor-chrome.css — BẢNG CHỈNH KV 3D của hero (pa-1.1.0). Chỉ dùng cho pa-index.html (app weyoung-incubator gốc dùng style.css riêng).
+   MỌI rule nằm trong #kv-editor → không đụng phần còn lại của trang (trừ 2 rule body.kv-editing ở cuối, chỉ có hiệu lực khi đang chỉnh).
+   Trạng thái do JS (initHeroKV trong pa-wy26.js) gắn:
+     #kv-editor.ready   — KV + bảng chỉnh đã dựng xong (trước đó ẩn hẳn; KV lỗi thì không bao giờ hiện)
+     #kv-editor.in-view — hero đang trong khung nhìn → nút "Chỉnh KV 3D" mới hiện
+     #kv-editor.on + body.kv-editing — đang chỉnh: bảng mở ở góc trên trái, KV nhận kéo xoay/dời, Ctrl/⌘ + cuộn để zoom
+   Các id bên trong (#mode-switch, #dock-*, #gui-panel, #gui, …) do weyoung-incubator/src/editor-chrome.js + ui.js điền nút/thông số — GIỮ NGUYÊN id.
+   ===================================================================================================== */
+#kv-editor{--line:#e6e6ea;--text:#1d1d22;--muted:#86868f;--accent:#2deb76;--accent-ink:#0b2a17;--soft:#f5f5f7;--shadow:0 10px 32px #1414281f,0 1px 3px #14142812;
+  position:fixed;z-index:2147483000;top:14px;left:0;right:0;width:max-content;margin:0 auto;
+  font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);text-align:left;letter-spacing:0}
+#kv-editor:not(.ready){display:none}
+#kv-editor *{box-sizing:border-box}
+#kv-editor [hidden]{display:none!important}
+#kv-editor button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kv-editor svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- nút mở (khi chưa chỉnh) — viên nhỏ giữa mép trên ---------- */
+#kv-editor .kve-open{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:99px;background:#fff;box-shadow:var(--shadow);font-weight:600;transition:opacity .2s,translate .2s}
+#kv-editor .kve-open:hover{background:#f7f7f9}
+#kv-editor .kve-open svg{width:16px;height:16px}
+#kv-editor:not(.in-view) .kve-open{opacity:0;translate:0 -10px;pointer-events:none}
+#kv-editor.on .kve-open{display:none}
+
+/* ---------- bảng (khi đang chỉnh) — 1 thẻ duy nhất ở góc trên trái ---------- */
+#kv-editor.on{left:14px;right:auto;margin:0}
+#kv-editor:not(.on) .kve-card{display:none}
+#kv-editor .kve-card{width:368px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+#kv-editor .kve-head{display:flex;align-items:center;gap:8px;padding:11px 11px 9px 14px}
+#kv-editor .kve-head b{flex:1;font-size:13px;font-weight:650}
+#kv-editor .kve-done{height:30px;padding:0 15px;border:0;border-radius:99px;background:var(--text);color:#fff;font-weight:600}
+#kv-editor .kve-done:hover{background:#000}
+#kv-editor .kve-tools{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+#kv-editor .kve-tools>*{display:flex;gap:2px}
+#kv-editor .kve-tools>*+*{margin-left:5px;padding-left:5px;border-left:1px solid var(--line)}
+#kv-editor .kve-tools>:last-child{margin-left:auto;padding-left:0;border-left:0}   /* nút Tạm dừng / Tiếp tục dồn sang phải */
+#kv-editor .kve-hint{margin:0;padding:8px 14px 10px;border-top:1px solid var(--line);font-size:10.5px;line-height:1.5;color:var(--muted)}
+#kv-editor #gui-panel[hidden]+.kve-hint{border-top:0}
+
+/* nút tròn (editor-chrome.js tạo) */
+#kv-editor .round-button{position:relative;flex-shrink:0;width:34px;height:34px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--muted);transition:background .15s,color .15s}
+#kv-editor .round-button:hover{background:var(--soft);color:var(--text)}
+#kv-editor .round-button[aria-pressed=true]{background:var(--text);color:#fff}
+#kv-editor .round-button.export{background:var(--accent);color:var(--accent-ink)}
+#kv-editor .round-button.export:hover{background:#21e86b}
+#kv-editor .round-button.play{background:var(--text);color:#fff}
+#kv-editor .button-tip{position:absolute;z-index:20;top:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:5px 8px;border-radius:7px;background:var(--text);color:#fff;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+#kv-editor .round-button:hover .button-tip,#kv-editor .round-button:focus-visible .button-tip{opacity:1}
+
+/* ---------- thông số của chế độ đang chọn (lil-gui) — phần thân cuộn được ---------- */
+#kv-editor #gui-panel{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d3d3da transparent;padding:0 14px 12px}
+#kv-editor .panel-heading{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;background:#fff;font-size:13px;font-weight:650}
+#kv-editor .collapse-button{width:28px;height:28px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:var(--soft)}
+#kv-editor .collapse-button svg{width:16px;height:16px;rotate:-90deg}
+#kv-editor #panel-note{margin:0 0 8px;font-size:11px;line-height:1.65;color:var(--muted)}
+#kv-editor #panel-actions{display:flex;gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+#kv-editor #panel-actions button{flex:1;min-height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:11px}
+#kv-editor #panel-actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+#kv-editor #layers-list label{display:flex;align-items:center;gap:10px;margin:4px 0;padding:9px 10px;border-radius:9px;background:var(--soft);font-size:11px}
+#kv-editor #layers-list input{width:16px;height:16px;accent-color:var(--accent)}
+#kv-editor #gui .lil-gui{width:100%;--background-color:#fff;--widget-color:#f5f5f7;--focus-color:#ebebef;--hover-color:#ebebef;--title-background-color:#fff;--title-text-color:#1d1d22;--text-color:#1d1d22;--number-color:#1d1d22;--string-color:#1d1d22;--font-family:-apple-system,system-ui,sans-serif;--font-size:11px;--input-font-size:11px;--widget-height:26px;--spacing:5px;--padding:0px;--name-width:46%;--slider-knob-width:3px;--slider-input-width:54px}
+#kv-editor #gui .lil-gui.root>.title{display:none}
+#kv-editor #gui .lil-gui .lil-gui{border:0;border-top:1px solid var(--line)}
+#kv-editor #gui .lil-gui .title{position:relative;min-height:35px;padding:7px 18px 7px 0;border:0;background:#fff;color:var(--text);font-weight:600;line-height:22px;letter-spacing:0}
+#kv-editor #gui .lil-gui .title:before{display:none}
+#kv-editor #gui .lil-gui .title:after{position:absolute;right:2px;content:'−';color:var(--muted);font-weight:400}
+#kv-editor #gui .lil-gui.closed>.title:after{content:'+'}
+#kv-editor #gui .lil-gui .title:hover{background:#fafafa}
+#kv-editor #gui .lil-gui .controller{min-height:29px;align-items:center;margin:4px 0}
+#kv-editor #gui .lil-gui .controller>.name{padding-right:7px;color:var(--muted);font-weight:400;line-height:1.45;white-space:normal}
+#kv-editor #gui .lil-gui input[type=text],#kv-editor #gui .lil-gui input[type=number],#kv-editor #gui .lil-gui select{padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--text);font:inherit}
+#kv-editor #gui .lil-gui .widget{gap:5px}
+#kv-editor #gui .lil-gui .slider{height:4px;align-self:center;overflow:visible;border-radius:99px;background:#dcdce2}
+#kv-editor #gui .lil-gui .fill{position:relative;height:4px;min-height:4px;border-right:0;border-radius:99px;background:var(--accent)}
+#kv-editor #gui .lil-gui .fill:after{content:'';position:absolute;right:-6px;top:-5px;width:14px;height:14px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px #0002}
+#kv-editor #gui .lil-gui .controller.boolean input{appearance:auto;width:16px;height:16px;border-radius:4px;accent-color:var(--accent)}
+#kv-editor #gui .lil-gui .controller.boolean input:before{display:none}
+#kv-editor #gui .lil-gui .controller.color .display{border:1px solid var(--line);border-radius:6px}
+#kv-editor #gui .lil-gui .controller.function{margin:6px 0}
+#kv-editor #gui .lil-gui .controller.function button{min-height:34px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);text-align:center}
+#kv-editor #gui .lil-gui .controller.function button:hover{border-color:#b8bec0;background:#fafafa}
+#kv-editor #gui-panel[data-mode=files] .controller.function:first-child button{background:var(--accent);border-color:var(--accent);font-weight:600}
+
+/* phần tử phụ của editor-chrome.js không dùng trên trang này (tab dọc, nút hiện lại GUI, nhãn khung hình) */
+#kv-editor #mode-tab,#kv-editor #show-gui,#kv-editor #frame-label{display:none!important}
+/* thông báo ngắn (Đã lưu…) */
+#kv-editor #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:3;max-width:85vw;padding:7px 13px;border-radius:99px;background:var(--text);color:#fff;font-size:11px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity .2s}
+#kv-editor #toast.show{opacity:1}
+
+/* ---------- điện thoại: nút mở thu thành icon tròn góc trên trái (giữa mép trên vướng #hnav); bảng neo TRÁI với bề rộng cố định
+   (không neo right: trang hiện tràn ngang trên điện thoại — layout rộng hơn màn hình — neo phải sẽ đẩy nút "Xong" ra ngoài) ---------- */
+@media (max-width:700px){
+  #kv-editor{top:8px;left:8px;right:auto;margin:0}
+  #kv-editor .kve-open{width:34px;padding:0;justify-content:center}
+  #kv-editor .kve-open span{display:none}
+  #kv-editor .kve-card{width:min(368px,calc(100vw - 16px));max-height:58dvh}
+  #kv-editor .round-button{width:32px;height:32px}
+  #kv-editor .button-tip{display:none}
+  #kv-editor .kve-hint{font-size:10px}
+}
+
+/* ---------- đang chỉnh: các phần tử của home mờ đi + không bắt chuột → kéo trên KV ở đâu cũng được, không lẫn với bảng ---------- */
+body.kv-editing .fx,body.kv-editing #hero>:not(canvas){opacity:.22}
+body.kv-editing .fx *,body.kv-editing #hero>:not(canvas){pointer-events:none!important}
+body.kv-editing #hero>canvas{cursor:grab}
+body.kv-editing #hero>canvas:active{cursor:grabbing}

@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "scene": "weyoung-incubator",
+  "settings": {
+    "controllers": {},
+    "folders": {
+      "01 · Chuyển động": {
+        "controllers": {
+          "Tự chạy": true,
+          "Tốc độ toàn cảnh": 1,
+          "Năng lượng": 0.65,
+          "Dòng chảy trong ống": 1,
+          "Tốc độ phân tử": 1,
+          "Góc nghiêng cụm (°)": -18,
+          "Ngả trước / sau (°)": 8,
+          "Biên độ lơ lửng": 0.1,
+          "Góc dao động logo": 0.12,
+          "Sáng màn hình": 1,
+          "Ngưỡng alert năng lượng": 0.85
+        },
+        "folders": {}
+      },
+      "02 · Cảnh & render": {
+        "controllers": {
+          "Màu nền": "#ffffff",
+          "Phơi sáng": 0.79,
+          "Tone mapping": "Neutral",
+          "Độ phân giải preview": 1.7,
+          "Sương bắt đầu": 10,
+          "Sương kết thúc": 110
+        },
+        "folders": {}
+      },
+      "03 · Ánh sáng": {
+        "controllers": {
+          "Cường độ môi trường": 0.5,
+          "Xoay môi trường (°)": 159,
+          "Đèn chính": 14.2,
+          "Màu đèn chính": "#ffffff",
+          "Hướng đèn (°)": -53,
+          "Độ cao đèn (°)": 57,
+          "Ánh sáng bao quanh": 1.5,
+          "Màu trời": "#ffffff",
+          "Màu hắt từ sàn": "#ffffff",
+          "Bóng đổ": true,
+          "Chống lỗi bóng": 0.059
+        },
+        "folders": {}
+      },
+      "04 · Vật liệu": {
+        "controllers": {
+          "Màu đèn báo": "#35ff80"
+        },
+        "folders": {
+          "Kính · dùng chung toàn cảnh": {
+            "controllers": {
+              "Màu vật liệu": "#f5fffa",
+              "Độ nhám": 0,
+              "Ánh kim": 0.11,
+              "Truyền sáng": 1,
+              "Độ dày quang học": 4,
+              "Chiết suất IOR": 1.08,
+              "Phản xạ môi trường": 2.2,
+              "Lớp phủ bóng": 1,
+              "Nhám lớp phủ": 0,
+              "Độ đục": 1
+            },
+            "folders": {}
+          },
+          "Chrome / kim loại": {
+            "controllers": {
+              "Màu vật liệu": "#ebebeb",
+              "Độ nhám": 0.16,
+              "Ánh kim": 1,
+              "Phản xạ môi trường": 2
+            },
+            "folders": {}
+          },
+          "Xanh lá": {
+            "controllers": {
+              "Màu vật liệu": "#0ce45b",
+              "Độ nhám": 0.22,
+              "Ánh kim": 0,
+              "Truyền sáng": 0,
+              "Độ dày quang học": 0,
+              "Chiết suất IOR": 1.5,
+              "Phản xạ môi trường": 1.3,
+              "Lớp phủ bóng": 1,
+              "Nhám lớp phủ": 0.12,
+              "Độ đục": 1
+            },
+            "folders": {}
+          },
+          "Xanh tím": {
+            "controllers": {
+              "Màu vật liệu": "#dcebe9",
+              "Độ nhám": 0.26,
+              "Ánh kim": 0,
+              "Truyền sáng": 0,
+              "Độ dày quang học": 0,
+              "Chiết suất IOR": 1.5,
+              "Phản xạ môi trường": 2.24,
+              "Lớp phủ bóng": 1,
+              "Nhám lớp phủ": 0.19,
+              "Độ đục": 1
+            },
+            "folders": {}
+          },
+          "Thân máy / đế trắng": {
+            "controllers": {
+              "Màu vật liệu": "#f4f5f6",
+              "Độ nhám": 0.38,
+              "Ánh kim": 0.02,
+              "Phản xạ môi trường": 1
+            },
+            "folders": {}
+          },
+          "Kim loại tối": {
+            "controllers": {
+              "Màu vật liệu": "#212121",
+              "Độ nhám": 0.24,
+              "Ánh kim": 0.25,
+              "Phản xạ môi trường": 1
+            },
+            "folders": {}
+          },
+          "Logo · xuyên sáng & phát quang": {
+            "controllers": {
+              "Phát sáng bên trong": 2.85,
+              "Tán xạ dưới bề mặt": 1.1,
+              "Mật độ vật liệu": 3.6,
+              "Ánh xanh giao thoa": 0.63,
+              "Quầng sáng": 0.6,
+              "Độ lan quầng sáng": 0.4,
+              "Ngưỡng quầng sáng": 2.2,
+              "Tốc độ màu chảy": 1.61,
+              "Tỉ lệ mảng màu": 1.65,
+              "Lượng màu bên trong": 0.68,
+              "Độ hòa mềm của màu": 1,
+              "Chiều sâu dòng màu": 1.2,
+              "Màu dòng sáng": "#0ce45b",
+              "Màu dòng sâu": "#001e57"
+            },
+            "folders": {}
+          }
+        }
+      },
+      "05 · Chất lỏng & bọt khí": {
+        "controllers": {
+          "Màu mặt nước": "#00f900",
+          "Màu giữa": "#74a7fe",
+          "Màu đáy": "#ffffff",
+          "Mực chất lỏng": -0.16,
+          "Biên độ sóng": 0.17,
+          "Tốc độ sóng": 1,
+          "Phản sáng viền": 0,
+          "Viền bọt mặt nước": 0,
+          "Số bọt khí": 47,
+          "Kích thước bọt": 2.05,
+          "Tốc độ bọt": 0.35
+        },
+        "folders": {}
+      },
+      "06 · Camera": {
+        "controllers": {
+          "Góc nhìn nhanh": "Toàn cảnh",
+          "Góc nhìn FOV": 34,
+          "Tự xoay camera": false,
+          "Tốc độ xoay": 2
+        },
+        "folders": {
+          "Vị trí camera": {
+            "controllers": {
+              "X": 2.7824604601831617,
+              "Y": -2.1327469431986428,
+              "Z": 19.590545683590232
+            },
+            "folders": {}
+          },
+          "Điểm nhìn": {
+            "controllers": {
+              "X": 0,
+              "Y": 0.15,
+              "Z": 0
+            },
+            "folders": {}
+          }
+        }
+      },
+      "07 · Bố cục từng cụm": {
+        "controllers": {},
+        "folders": {
+          "Logo trung tâm": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          },
+          "Toàn bộ hệ thống Incubator": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          },
+          "01 · Bình kính lơ lửng": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          },
+          "02 · Ngàm treo & module phía sau": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          },
+          "03 · Ống năng lượng uốn chéo": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          },
+          "04 · Monitor & tay đỡ gắn ngàm": {
+            "controllers": {
+              "Hiển thị": true,
+              "Vị trí X": 0,
+              "Vị trí Y": 0,
+              "Vị trí Z": 0,
+              "Tỉ lệ": 1.17,
+              "Xoay Y (°)": 0
+            },
+            "folders": {}
+          }
+        }
+      },
+      "08 · Lưu & xuất": {
+        "controllers": {},
+        "folders": {}
+      }
+    }
+  }
+}

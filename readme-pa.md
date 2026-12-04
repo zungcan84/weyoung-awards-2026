@@ -384,7 +384,13 @@ Không có server sẵn và **không có Python** (dùng `node`/`npx`). Tạo t�
 
 ## 11. Nhật ký thay đổi
 
-### pa-1.9.13 (hiện tại) — Mobile: object hero giữ độ nét trên màn retina (04/12/2026)
+### pa-1.9.14 (hiện tại) — Repo GitHub tách 2 nhánh: mã nguồn / bản chạy (04/12/2026)
+- Repo `zungcan84/weyoung-awards-2026`:
+  - **`main`** = mã nguồn đầy đủ: `pa-index.html` (CÓ bảng chỉnh KV 3D `#kv-editor`), `pa-wy26.js`, các CSS, `readme-pa.md`, `weyoung-incubator/` (mã nguồn bảng chỉnh + object gốc), `type footer/` (mã nguồn chữ footer), `assets/`, `vendor/lenis`, `index.html` (chuyển tới pa-index.html). Không gồm `*.backup`, `.DS_Store`, `fonts/` (font nạp từ CDN).
+  - **`gh-pages`** = bản chạy công khai (GitHub Pages đã chuyển sang nhánh này): như `main` nhưng `pa-index.html` bỏ khối `[VIEW: KvEditor]` + link `editor-chrome.css`, không có `weyoung-incubator/`, `type footer/`, `readme-pa.md`.
+- Deploy lần sau: cập nhật `main` bằng mã nguồn mới → dựng bản bỏ bảng chỉnh → đẩy lên `gh-pages`. Chỉnh KV trên localhost xong thì chép bản chỉnh (localStorage `wy26-kv-editor`) vào preset mặc định trong `pa-wy26.js` trước khi deploy (như pa-1.9.11).
+
+### pa-1.9.13 — Mobile: object hero giữ độ nét trên màn retina (04/12/2026)
 - `targetRatio()` (pa-wy26.js): tự thích ứng khi máy vẽ chậm (adapt — 2 giây liên tiếp > 18ms/khung → giảm 15%) trước đây giảm tỉ lệ điểm ảnh tới **0.8** → iPhone (dpr 3) KV mờ hẳn. Nay màn dpr ≥ 1.5 không giảm dưới **1.5**; điện thoại (canvas ≤ 760px) trần **2** (trước 1.7). Màn dpr 1 giữ như cũ (sàn 0.8, trần 1).
 - Localhost không bị vì bản chỉnh lưu "Độ phân giải preview" 1.5 → khoá cứng 1.5, tắt tự thích ứng.
 - `WY26.heroKVState()` trả thêm `ratio`, `qScale` (kiểm tra). Đã deploy (commit `a218a47`).

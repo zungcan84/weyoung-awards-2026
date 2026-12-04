@@ -1862,9 +1862,10 @@ vec2 blurPair(vec2 uv, bool readAlpha){
   const KV_FIT = { mode: 'Vừa bề ngang 8 cột (như demo)',
     // [pa-1.8.5] mặc định = "weyoung-incubator-scene (14).json" (tab Camera → "Khung KV theo breakpoint"). Bản trước (pa-1.5.3, đo theo ảnh demo hero):
     // 1920 (−5.2, −12.3, .88) · 1440 (−7.7, −11.4, .82) · 1280 (−2.8, −10.3, .9)
-    1920: { dx: -4, dy: -6.5, zoom: 1.02 }, 1440: { dx: -6, dy: -4.5, zoom: 1.19 }, 1280: { dx: -4, dy: -7.5, zoom: 1.05 },
+    // [pa-1.9.11] 1920 / 1280 / mobile = bản chỉnh người dùng lưu 04/12/2026 15:08 (trước: 1920 (−4, −6.5, 1.02) · 1280 (−4, −7.5, 1.05) · mobile (0, 0, 1))
+    1920: { dx: -3, dy: -6.5, zoom: 1.1 }, 1440: { dx: -6, dy: -4.5, zoom: 1.19 }, 1280: { dx: -5, dy: -5, zoom: 1.14 },
     // [pa-1.9.0] điện thoại (bề ngang màn ≤ 760): dời / phóng CỘNG THÊM vào khung KV_FRAME (port / land theo tỉ lệ hero). (0, 0, 1) = như trước pa-1.9.0
-    mobile: { dx: 0, dy: 0, zoom: 1 } };
+    mobile: { dx: 0, dy: 11.5, zoom: .57 } };
 
   async function buildIncubatorKV(T, A, renderer, o = {}) {
     /* ---- src/state.js ---- */
@@ -2610,15 +2611,16 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     // refCam = camera GỐC (scene (3)) — CHỈ dùng làm khung tham chiếu cho đường đi dây (routeHoses) + đo khung vừa 8 cột (fitTo): trong bảng chỉnh, đổi vị trí
     // camera không dựng lại dây / không đo lại khung → mọi số trong scene (14) (hình dây, KV_FIT) đều được chỉnh trên nền đó. Đổi refCam = dây + khung lệch khỏi tệp.
     const camera = new T.PerspectiveCamera(23.9, 1, .1, 160);
-    const camPos = new T.Vector3(1.0151519579554207, -0.8445674648230609, 19.867632019447793), camTarget = new T.Vector3(0, .15, 0);
+    const camPos = new T.Vector3(-8.170315015188327, -1.91100342971193, 18.04828848991795), camTarget = new T.Vector3(0, .15, 0);
     const refCam = new T.Vector3(-7.66940531453658, -1.859593593446685, 18.27249998523819);
-    const spin = { on: true, speed: -3, mode: 'Qua lại ± góc', range: 19 };
+    const spin = { on: true, speed: -2.4, mode: 'Qua lại ± góc', range: 21 };   // [pa-1.9.11] camPos + spin = bản chỉnh 04/12 (trước: camPos (1.015, −0.845, 19.868), tốc độ −3, ± 19°)
     routeHoses();
     /* [pa-1.8.5] HÌNH DÁNG DÂY mặc định = scene (14).json (tab 07 → "Dây dẫn năng lượng"; số như ô bảng chỉnh: Hướng °, Độ cong ×, Uốn °, Chiều dài ×).
        Dây không có ở đây = (0, 1, 0, 1) = đúng đường đi gốc. Uốn dây SAU khi đo khung vừa 8 cột (measureFit — xem dưới) như lúc chỉnh trong bảng. */
     const HOSE_SHAPE = {
-      'Ống 1 · vòng trên': { dir: 33, curve: .96, twist: -14, length: 1.09 },
-      'Ống 4 · vòng xuống monitor phải': { dir: 44, curve: .51, twist: -6, length: .99 },
+      // [pa-1.9.11] bản chỉnh 04/12: Ống 1 về dáng gốc (trước: 33, .96, −14, 1.09) · Ống 2 mới · Ống 4 (trước: 44, .51, −6, .99)
+      'Ống 2 · vòng lớn trái': { dir: -4, curve: .55, twist: -97, length: 2 },
+      'Ống 4 · vòng xuống monitor phải': { dir: 107, curve: .7, twist: -61, length: .85 },
       'Ống hồi 2 · vòng đáy': { dir: 4, curve: 1.33, twist: 40, length: .88 },
     };
     for (const h of conduits.hoses) h.shape = Object.assign({ dir: 0, curve: 1, twist: 0, length: 1 }, HOSE_SHAPE[h.name]);
@@ -2700,6 +2702,9 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     }
     measureFit();
     for (const h of conduits.hoses) conduits.shapeHose(h, h.shape);
+    // [pa-1.9.11] góc cả cụm theo bản chỉnh 04/12 (Bố cục → Toàn bộ hệ thống Incubator: Xoay Y −28°, Xoay X −2°, Xoay Z 21°; trước: 0 / 0 / 18).
+    // Đặt SAU khi đi dây + đo khung (như lúc chỉnh trong bảng: dây / khung dựng ở góc cũ rồi mới xoay cụm).
+    state.rigRotX = -2; state.rigRotZ = 21; pose(); root.rotation.y = T.MathUtils.degToRad(-28); root.updateMatrixWorld(true);
     function effectsResize() {
       const next = renderer.getSize(new T.Vector2()), r = renderer.getPixelRatio();
       if (next.x === cw && next.y === ch && cr === r) return;
@@ -2895,7 +2900,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     /* [pa-1.2.0] KV XOAY THEO CHUỘT: cả cụm KV nằm trong nhóm pivot (gốc toạ độ = tâm KV) → nghiêng mượt về phía con trỏ khi rê trên hero
        (con trỏ ở tâm KV = đứng yên; ra khỏi hero = về giữa). Chuột / bút thôi — chạm (điện thoại) không có "rê" nên bỏ qua.
        Khi đang chỉnh: con trỏ trên bảng chỉnh hoặc đang kéo xoay camera → giữ nguyên góc. Chỉnh ở tab Camera → "Xoay theo chuột". */
-    const follow = { on: true, yaw: 12, pitch: 6, smooth: 5.8 };   // [pa-1.8.5] = scene (14).json (Độ bám 4 → 5.8)
+    const follow = { on: true, yaw: 18, pitch: 18, smooth: 4 };   // [pa-1.9.11] bản chỉnh 04/12 (trước: 12, 6, 5.8)   // [pa-1.8.5] = scene (14).json (Độ bám 4 → 5.8)
     const pivot = new THREE.Group(); pivot.name = 'Xoay theo chuột'; kv.scene.add(pivot); pivot.add(kv.root);
     let ptr = null, fy = 0, fx = 0;
     /* [pa-1.9.8] con trỏ nằm trên NÚT / LINK có chức năng (menu, Bão Vote, nút Chỉnh KV, link…) → coi như không có con trỏ: KV thôi nghiêng theo chuột, về giữa và TỰ XOAY. */

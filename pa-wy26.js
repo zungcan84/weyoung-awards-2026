@@ -2766,7 +2766,9 @@ vec2 blurPair(vec2 uv, bool readAlpha){
         camera.aspect = w / h; camera.zoom = f.zoom;
         if (Math.abs(w / h - bgAspect) > .004) { bgAspect = w / h; if (bgSpec.mode === 'Gradient') paintBackground(); }   // gradient tính theo tỉ lệ khung
         if (resetCamera) {
-          const scale = Math.max(1, 1.4 / camera.aspect);
+          // [pa-1.9.12] KHÔNG lùi camera theo tỉ lệ màn dọc nữa (trước: × max(1, 1.4 / tỉ lệ)) — bản chỉnh 04/12 (KV_FIT.mobile) được chỉnh khi camera
+          // đứng đúng vị trí lưu (bảng chỉnh áp vị trí camera sau lần đặt khung đầu) → bản live không có bảng chỉnh phải đặt camera y như vậy.
+          const scale = 1;
           camera.position.copy(camPos).sub(camTarget).multiplyScalar(scale).add(camTarget); camera.lookAt(camTarget);
         }
         camera.setViewOffset(w, h, (.5 - f.x) * w, (.5 - f.y) * h, w, h); camera.updateProjectionMatrix();

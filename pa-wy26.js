@@ -1,4 +1,4 @@
-﻿/*! pa-wy26.js — WeYoung Awards 2026 (bản làm lại từng phần)
+/*! pa-wy26.js — WeYoung Awards 2026 (bản làm lại từng phần)
  *  Trang pa-index.html hiện còn 3 phần: HERO (KV 3D "Incubator" + bảng chỉnh KV) · khối "Impact Awards" (#de-cu) · FOOTER.
  *
  *  Quy ước đánh dấu mỗi hàm:
@@ -78,6 +78,7 @@
     celebrate() { if (heroApi && heroApi.celebrate) heroApi.celebrate(); },
     gush() { if (heroApi && heroApi.gush) heroApi.gush(); },
     tuneHeroKV(values) { return heroApi && heroApi.tune ? heroApi.tune(values) : false; },
+    heroKVState() { return heroApi && heroApi.state ? heroApi.state() : null; },   // [pa-1.9.7] { spinGain, pointer, tilt, cam } — kiểm tra tự xoay / xoay theo chuột
   };
   global.WY26 = WY26;
 
@@ -1289,12 +1290,17 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       [10, 52, 58, 58], [360, 24, 31, 31],                         // góc trên trái · góc trên phải (dính vòng lớn)
       [-25, 240, 52, 52], [405, 285, 88, 79],                      // sườn trái · sườn phải (tràn ra ngoài khung)
       [13, 365, 34, 34], [122, 409, 26, 26], [260, 409, 37, 37],   // 3 vòng rời phía dưới
+      // [pa-1.9.6] 4 vòng nhỏ BÁM quanh vòng lớn (tâm nằm ngay ngoài viền: bán kính vòng lớn + 0.2 × r → dính gooey vào viền), ở các khoảng trống:
+      // trên-phải (−62°) · phải-trên (−22°) · dưới-phải (58°) · dưới-trái (122°)
+      [283, 11, 18, 18], [369, 105, 21, 21], [295, 333, 20, 20], [97, 333, 23, 23],
     ] },
     ca: { top: 36.2, bot: 400, c: [
       [196, 229, 205, 228],                                        // vòng lớn (elip) bao chữ
       [38, 47, 72, 50], [362, 26, 29, 29],                         // góc trên trái · góc trên phải
       [-40, 230, 90, 90], [397, 405, 64, 64],                      // sườn trái · đáy phải (tràn ra ngoài khung)
       [2, 398, 40, 40], [262, 477, 31, 31], [85, 480, 23, 23],     // đáy trái · vòng dưới dính đáy vòng lớn · vòng nhỏ dưới trái
+      // [pa-1.9.6] 4 vòng nhỏ BÁM quanh vòng lớn (elip): trên-phải (−65°) · phải-trên (−25°) · phải (15°) · dưới-trái (125°)
+      [284, 19, 18, 18], [385, 131, 20, 20], [398, 289, 20, 20], [76, 419, 22, 22],
     ] },
   };
   const IA_FX = {   // tham số shader — NGUYÊN VĂN từ Figma (ShaderEffect params của 4348:12660)
@@ -1386,9 +1392,14 @@ vec2 blurPair(vec2 uv, bool readAlpha){
 
     /* ---- 1) tiêu đề sticky ---- */
     let lastY = '', lastS = '', lastD = '', past = 0;
+    const mobQ = matchMedia('(max-width: 760px)');   // [pa-1.6.5] cùng mốc với CSS pa-impact.css
     function readVars() { const cs = getComputedStyle(sec); V = { top0: num(cs.getPropertyValue('--ia-top0'), 98), stk: num(cs.getPropertyValue('--ia-stk'), 24), sw: num(cs.getPropertyValue('--ia-sw'), 187) }; PAD = num(cs.getPropertyValue('--ia-gpad'), 140); }
     function sticky() {
       const top = sec.getBoundingClientRect().top; past = Math.max(0, -top);
+      if (mobQ.matches) {   // [pa-1.6.5] điện thoại (≤ 760px): không sticky — tiêu đề đứng yên trong cover, cỡ gốc, mô tả luôn hiện (CSS: .ia-stk absolute)
+        if (lastY !== 'm' + V.top0) { lastY = 'm' + V.top0; lastS = lastD = ''; sec.style.setProperty('--ia-y', V.top0 + 'px'); sec.style.setProperty('--ia-s', '1'); sec.style.setProperty('--ia-d', '1'); }
+        return;
+      }
       const y = top >= 0 ? V.top0 : Math.max(V.stk, top + V.top0);   // khung sticky (cao 0) nằm ở max(top, 0) → bù để cụm tiêu đề trôi tự nhiên rồi dừng ở --ia-stk
       const d0 = Math.max(1, V.top0 - V.stk), u = Math.min(1, Math.max(0, (past - d0 * .4) / (d0 * .6 + 220))), q = u * u * (3 - 2 * u);
       const s = 1 - q * (1 - V.sw / Math.max(1, head.offsetWidth)), dop = 1 - Math.min(1, past / (d0 + 60));
@@ -1565,7 +1576,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     const gate = doc.documentElement.classList.contains('wy-loading') ? revealed : Promise.resolve();
     let open = false;
     const TITLES = ['#hero .h-title', '.ia-cat .ia-ct h3', '[data-goo-text]', ...(opts.targets || [])];
-    const DESCS = ['#hero .h-head > p', '.ia-title', '.ia-desc', '.ia-cat .ia-ct p', '.ia-cat .ia-cnt', '.ia-cat .ia-btn', '.ni-vote',
+    const DESCS = ['#hero .h-head > p', '.ia-title', '.ia-desc', '.ia-cat .ia-ct p', '.ia-cat .ia-cnt', '.ia-cat .ia-btn',   // [pa-1.6.5] bỏ nút Vote trên thẻ đề cử (.ni-vote) — hiện ngay, không mờ → rõ
       '.ftr .f-txt', '.ftr .btn-grn', '[data-blur-text]', ...(opts.descs || [])];
     const DUR = 1.33, STAG = .12;   // [pa-1.6.3] nhanh hơn 5% (1.4s → 1.33s)
     const items = [], descs = [];
@@ -2415,6 +2426,8 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       return { canvas, texture, material, readouts, draw };
     }
     /* [pa-1.9.4] MÀN HÌNH MÁY TÍNH CŨ (CRT): 2 màn monitor hiện ảnh người dùng gửi + nhiễu nhẹ, giật giật kiểu máy tính cũ.
+       [pa-1.9.9] BỎ rung lắc (hình không còn xê dịch / kéo lệch / nảy — các dòng 'giật' và 'cơn nhiễu … kéo lệch' bên dưới chỉ còn là lịch sử);
+       hạt nhiễu mạnh hơn (±7% thay ±3%, cộng thêm vào nền tối) + giảm tương phản (×0.78 quanh 0.5). Giữ: dòng quét, vệt sáng lăn, chớp sáng, tách màu, dải nhiễu.
        Vẫn là MeshBasicMaterial (giữ nguyên xử lý màu / lượt quầng sáng / biên dịch trước của three), chỉ chèn GLSL vào bước đọc ảnh (map_fragment):
          • giật: cả hình xê dịch ngang ±0.2% theo nhịp 12 bước / giây (không trượt mượt) + chớp sáng 95–100%;
          • cơn nhiễu: ~14% số nhịp 0.4s có 1 dải ngang (2.5–7.5% chiều cao) bị kéo lệch ngang tới ±4%, tách màu đỏ / xanh mạnh hơn, hình nảy dọc nhẹ;
@@ -2429,9 +2442,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
         float crtEv = step(0.86, crtHash(vec2(floor(uCrtT * 2.5), uCrtSeed)));
         float crtBy = crtHash(vec2(crtQ, uCrtSeed + 1.3));
         float crtBand = crtEv * (1.0 - step(0.025 + 0.05 * crtHash(vec2(crtQ, uCrtSeed + 2.1)), abs(crtUv.y - crtBy)));
-        crtUv.x += (crtHash(vec2(crtQ, uCrtSeed + 3.7)) - 0.5) * 0.004 + crtBand * (crtHash(vec2(crtQ, uCrtSeed + 4.9)) - 0.5) * 0.08;
-        crtUv.y += crtEv * (crtHash(vec2(crtQ, uCrtSeed + 6.1)) - 0.5) * 0.008;
-        crtUv.x += sin(crtUv.y * 70.0 + uCrtT * 5.0) * 0.0012;
+        // [pa-1.9.9] KHÔNG rung lắc: bỏ giật ngang, kéo lệch dải, nảy dọc, sóng ngang (hình đứng yên); cơn nhiễu chỉ còn tách màu + sáng nhẹ ở dải ngang
         float crtCa = 0.0018 + crtBand * 0.008;
         vec4 crtC = texture2D(map, crtUv);
         crtC.r = texture2D(map, crtUv + vec2(crtCa, 0.0)).r;
@@ -2440,8 +2451,9 @@ vec2 blurPair(vec2 uv, bool readAlpha){
         float crtScan = 1.0 - 0.18 * (0.5 + 0.5 * sin(crtL * 6.2832)) * (1.0 - smoothstep(0.25, 0.55, fwidth(crtL)));
         float crtRoll = 1.0 + 0.07 * (1.0 - smoothstep(0.0, 0.1, abs(fract(vMapUv.y + uCrtT * 0.11) - 0.5)));
         float crtFlick = 0.95 + 0.05 * crtHash(vec2(crtQ, uCrtSeed + 8.3));
-        float crtGrain = (crtHash(floor(gl_FragCoord.xy) + fract(uCrtT * 7.0) * 113.0) - 0.5) * 0.06;
-        crtC.rgb = max(crtC.rgb * crtScan * crtRoll * crtFlick * (1.0 + crtGrain * 1.6) + crtGrain * 0.012 + crtBand * 0.015, 0.0);
+        float crtGrain = (crtHash(floor(gl_FragCoord.xy) + fract(uCrtT * 7.0) * 113.0) - 0.5) * 0.14;   // [pa-1.9.9] hạt nhiễu mạnh hơn (0.06 → 0.14)
+        crtC.rgb = (crtC.rgb - 0.5) * 0.78 + 0.5;   // [pa-1.9.9] giảm tương phản: đen → 0.11, trắng → 0.89
+        crtC.rgb = max(crtC.rgb * crtScan * crtRoll * crtFlick * (1.0 + crtGrain * 1.6) + crtGrain * 0.05 + crtBand * 0.015, 0.0);
         diffuseColor *= crtC;
       #endif
     `;
@@ -2886,11 +2898,25 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     const follow = { on: true, yaw: 12, pitch: 6, smooth: 5.8 };   // [pa-1.8.5] = scene (14).json (Độ bám 4 → 5.8)
     const pivot = new THREE.Group(); pivot.name = 'Xoay theo chuột'; kv.scene.add(pivot); pivot.add(kv.root);
     let ptr = null, fy = 0, fx = 0;
-    addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') ptr = { x: e.clientX, y: e.clientY, t: e.target, b: e.buttons }; }, { passive: true });
+    /* [pa-1.9.8] con trỏ nằm trên NÚT / LINK có chức năng (menu, Bão Vote, nút Chỉnh KV, link…) → coi như không có con trỏ: KV thôi nghiêng theo chuột, về giữa và TỰ XOAY. */
+    const CTL = 'a[href], button, [role="button"], input, select, textarea, label, summary, [tabindex]:not([tabindex="-1"])';
+    const onCtl = (el) => !!(el && el.closest && el.closest(CTL));
+    addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') ptr = { x: e.clientX, y: e.clientY, t: e.target, b: e.buttons, ctl: onCtl(e.target) }; }, { passive: true });
     doc.documentElement.addEventListener('mouseleave', () => { ptr = null; });
     addEventListener('blur', () => { ptr = null; });
+    /* [pa-1.9.7] ĐIỆN THOẠI: ngón tay chạm / kéo trên hero = "con trỏ" → KV nghiêng theo ngón tay (cả khi đang vuốt cuộn); nhấc tay 0.6s → thả,
+       KV về giữa và tự xoay lại. (pointermove của cảm ứng bị trình duyệt huỷ khi bắt đầu cuộn → dùng touch events.) */
+    let touchT = 0;
+    const onTouch = (e) => { const p = e.touches && e.touches[0]; if (!p) return; clearTimeout(touchT); ptr = { x: p.clientX, y: p.clientY, t: e.target, b: 0, touch: true, ctl: onCtl(e.target) }; };
+    const offTouch = (e) => { if (e.touches && e.touches.length) return; clearTimeout(touchT); touchT = setTimeout(() => { if (ptr && ptr.touch) ptr = null; }, 600); };
+    hero.addEventListener('touchstart', onTouch, { passive: true }); hero.addEventListener('touchmove', onTouch, { passive: true });
+    hero.addEventListener('touchend', offTouch, { passive: true }); hero.addEventListener('touchcancel', offTouch, { passive: true });
+    /* [pa-1.9.7] TỰ XOAY ↔ CON TRỎ: con trỏ (chuột / ngón tay) đang ở trên màn hình → TẮT tự xoay (KV chỉ nghiêng theo con trỏ); chuột rời khỏi cửa sổ
+       (hoặc nhấc tay) → tự xoay chạy lại. Tắt / bật mượt: spinGain 0 ↔ 1 (~0.25s), tự xoay dừng / chạy tiếp ĐÚNG góc đang có (không giật về góc đầu).
+       Đang mở bảng chỉnh KV: không tắt (để xem trước tự xoay khi chỉnh). */
+    let spinGain = 1;
     function followStep(dt) {
-      if (!follow.on || !ptr) fy = fx = 0;
+      if (!follow.on || !ptr || (ptr.ctl && !editing)) fy = fx = 0;   // [pa-1.9.8] trên nút → về giữa
       else if (!(panel && panel.contains(ptr.t)) && !(editing && ptr.b)) {
         const r = hero.getBoundingClientRect(), f = frameCurrent();
         if (ptr.x < r.left || ptr.x > r.right || ptr.y < r.top || ptr.y > r.bottom) fy = fx = 0;
@@ -2911,6 +2937,8 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     const spinOffset = new THREE.Vector3(), Yup = new THREE.Vector3(0, 1, 0);
     function orbitBy(target, a) { spinOffset.subVectors(kv.camera.position, target).applyAxisAngle(Yup, a); kv.camera.position.copy(target).add(spinOffset); }
     const cameras = { update(dt) {
+      spinGain += ((ptr && !ptr.ctl && !editing ? 0 : 1) - spinGain) * (1 - Math.exp(-dt * 8)); if (spinGain < .002) spinGain = 0;   // [pa-1.9.7]
+      dt *= spinGain;
       const target = controls ? controls.target : kv.cameraTarget;
       const on = controls ? controls.autoRotate : spin.on, sp = (controls ? controls.autoRotateSpeed : spin.speed) || 0;
       if (spin.mode !== spinMode) { spinMode = spin.mode; spinPhase = spinPrev = 0; }   // đổi kiểu → bắt đầu lại từ góc nhìn hiện tại (không giật)
@@ -3222,6 +3250,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       celebrate() { kv.pulse(); }, gush() { kv.pulse(); },
       hold(v) { held = !!v; kick(); },
       tune: applyTuning,
+      state() { return { spinGain: +spinGain.toFixed(3), pointer: !!ptr, tilt: [+pivot.rotation.x.toFixed(4), +pivot.rotation.y.toFixed(4)], cam: kv.camera.position.toArray().map((v) => +v.toFixed(3)) }; },   // [pa-1.9.7] đọc trạng thái (kiểm tra)
       dispose() { setEditing(false); disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); if (controls) controls.dispose(); if (editor) editor.gui.destroy(); if (panel) panel.classList.remove('ready', 'in-view'); renderer.dispose(); cv.remove(); },
       get disposed() { return disposed; },
     };

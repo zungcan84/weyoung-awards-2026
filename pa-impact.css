@@ -367,6 +367,13 @@
   .ia-desc {
     font-size: 13px;
   }
+  /* [pa-1.6.5] điện thoại: KHÔNG sticky — cụm tiêu đề (ảnh chữ + mô tả) nằm yên trong cover, cuộn đi cùng khối. JS initImpactCover giữ --ia-y = --ia-top0, --ia-s = 1. */
+  .ia-stk {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
   .ia-cat {
     padding-top: 64px;
     gap: 28px;

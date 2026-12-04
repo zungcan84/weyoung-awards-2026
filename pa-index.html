@@ -42,8 +42,6 @@
     <link rel="stylesheet" href="vendor/lenis/lenis.css" />
     <!-- pa-hero.css: UI hero mới (Figma "Hero / Laboratory 3D") — nav goo, thanh Bão vote, logo/bản quyền, tiêu đề + giới thiệu. Đặt SAU style.css. -->
     <link rel="stylesheet" href="pa-hero.css" />
-    <!-- editor-chrome.css: BẢNG CHỈNH KV 3D (section#kv-editor — công cụ nội bộ, mọi rule nằm trong #kv-editor). Bản production bỏ bảng thì bỏ luôn dòng này. -->
-    <link rel="stylesheet" href="weyoung-incubator/src/editor-chrome.css" />
     <!-- pa-impact.css: khối đề cử giai đoạn 2 "Impact Awards" (#de-cu, Figma 4348:12658) — cover gooey, tiêu đề sticky, hạng mục + thẻ bình chọn. Đặt SAU pa-hero.css. -->
     <link rel="stylesheet" href="pa-impact.css" />
     <!-- pa-phases.css: [pa-1.7.0] khối 3 giai đoạn (section.gd#giai-doan, Figma 4585:13673) ngay trên footer. Đặt SAU pa-impact.css. -->
@@ -138,45 +136,6 @@
       <p class="ld-now" data-scr>ĐANG TẢI TRANG</p>
     </div>
     <!-- /[VIEW: Loader] -->
-
-    <!-- =====================================================================================================
-     [VIEW: KvEditor] BẢNG CHỈNH KV 3D CỦA HERO — section#kv-editor (công cụ NỘI BỘ để tinh chỉnh object, KHÔNG thuộc giao diện trang)
-     • Gom TOÀN BỘ công cụ chỉnh KV vào 1 bảng cố định trên cùng (z-index cao nhất), tách khỏi các phần tử của home và các section khác.
-     • Chưa chỉnh: chỉ có nút "Chỉnh KV 3D" ở giữa mép trên (chỉ hiện khi hero trong khung nhìn). KV không nhận chuột/cuộn → trang cuộn bình thường.
-     • Bấm "Chỉnh KV 3D" → bảng mở ở góc trên trái: hàng công cụ (Di chuyển · Chất liệu & màu · Ánh sáng | Chuyển động · Camera | Layer | Lưu & xuất | Tạm dừng)
-       + thông số của công cụ đang chọn (lil-gui). Trong lúc chỉnh: kéo trên KV = xoay, Shift + kéo = dời, Ctrl/⌘ + cuộn = zoom, cuộn thường VẪN cuộn trang;
-       các phần tử khác của home mờ đi và không bắt chuột. "Xong" / Esc (2 lần) / phím H → thoát.
-     • JS: initHeroKV() trong pa-wy26.js (chỉ dựng bảng khi có #kv-editor) + weyoung-incubator/src/ui.js, editor-chrome.js (điền nút/thông số vào các id bên dưới — GIỮ NGUYÊN id).
-     • CSS: weyoung-incubator/src/editor-chrome.css. Bảng ẩn hẳn tới khi KV dựng xong (class .ready).
-     • Bản production KHÔNG cần bảng: xóa cả khối này + link editor-chrome.css → KV vẫn chạy, không nạp OrbitControls/lil-gui.
-     ===================================================================================================== -->
-    <section id="kv-editor" aria-label="Bảng chỉnh KV 3D">
-      <button class="kve-open" type="button" aria-label="Chỉnh KV 3D" title="Chỉnh KV 3D" aria-expanded="false" aria-controls="kve-card">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /></svg><span>Chỉnh KV 3D</span>
-      </button>
-      <div class="kve-card" id="kve-card">
-        <div class="kve-head"><b>Chỉnh KV 3D</b><button class="kve-done" type="button">Xong</button></div>
-        <div class="kve-tools">
-          <nav id="mode-switch" aria-label="Chế độ chỉnh cảnh"></nav>
-          <div id="dock-bottom-right"></div>
-          <div id="dock-bottom-left"></div>
-          <div id="dock-top-right"></div>
-          <div id="dock-bottom-center"></div>
-        </div>
-        <aside id="gui-panel" data-lenis-prevent aria-label="Thông số cảnh" hidden>
-          <div class="panel-heading"><span id="panel-title">Di chuyển</span><button id="collapse-panel" class="collapse-button" type="button" aria-label="Thu gọn thông số" title="Thu gọn thông số"></button></div>
-          <p id="panel-note"></p>
-          <div id="gui"></div>
-          <div id="layers-list" hidden></div>
-          <div id="panel-actions"><button id="save-settings" class="primary" type="button">Lưu thông số</button><button id="reset-settings" type="button">Về mặc định</button></div>
-        </aside>
-        <p class="kve-hint">Kéo: xoay · Shift + kéo: dời · Ctrl/⌘ + cuộn: zoom · Cuộn thường: cuộn trang · Esc: thu gọn / thoát</p>
-      </div>
-      <button id="mode-tab" type="button" hidden></button><button id="show-gui" type="button" hidden></button><span id="frame-label" hidden></span>
-      <div id="toast" role="status"></div>
-      <input id="settings-file" type="file" accept="application/json,.json" hidden />
-    </section>
-    <!-- /[VIEW: KvEditor] -->
 
     <!-- =====================================================================================================
      [VIEW: Bezel] KHUNG VIỀN MÀN HÌNH — div.bezel (Partial _Bezel.cshtml)
@@ -349,7 +308,7 @@
      [VIEW: Hero] COVER ĐẦU TRANG — header#hero (Partial _Hero.cshtml)
      • Chữ Wy26 là <layered-type> ở lớp cố định (.fx) phía trên. KV 3D "Incubator" do JS vẽ vào canvas.kv-cv chèn ĐẦU header (sau nội dung, z-index 0).
      • Nội dung HTML: tiêu đề + giới thiệu .s-brand.h-head, logo nhỏ .h-logo. CSS: style.css (.hero) + pa-hero.css (mục 2).
-     • JS: WY26.initHero() (xem [SCRIPT 3: Hero]). Tinh chỉnh KV: bảng [VIEW: KvEditor] ở đầu <body>.
+     • JS: WY26.initHero() (xem [SCRIPT 3: Hero]).
      ===================================================================================================== -->
     <header class="frame hero" id="hero">
       <div class="s-brand h-head">
@@ -1104,7 +1063,7 @@
       WY26.initVoteStorm({ multiplier: 2, start: voteStormStart, end: voteStormEnd });
     </script>
     <!-- =====================================================================================================
-     [SCRIPT 3: Hero] — khung hero + chữ Wy26 + KV 3D "Incubator" (+ bảng chỉnh KV nếu trang có section#kv-editor)
+     [SCRIPT 3: Hero] — khung hero + chữ Wy26 + KV 3D "Incubator"
      ▸ WY26.initHero({ assets, three }) → Promise. assets: thư mục ảnh (cần assets/kv/logo.svg); three: link ES module three.js r170.
          Tùy chọn khác: kv: false (hero không có 3D) · addons: thư mục addon three cùng bản (mặc định jsDelivr 0.170.0) · kvBg: màu nền KV (mặc định #f0f0f0 = màu khung trang).
      ▸ Sau khi xong: WY26.celebrate() / WY26.gush() = phát xung năng lượng; WY26.tuneHeroKV({ x, y, zoom, scale, rotation }) = chỉnh khung KV bằng code.

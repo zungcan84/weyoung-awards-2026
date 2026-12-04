@@ -1,5 +1,5 @@
 /*! pa-wy26.js — WeYoung Awards 2026 (bản làm lại từng phần)
- *  Trang pa-index.html hiện còn 3 phần: HERO (KV 3D "Incubator" + bảng chỉnh KV) · khối "Impact Awards" (#de-cu) · FOOTER.
+ *  Trang pa-index.html hiện còn 3 phần: HERO (KV 3D "Incubator") · khối "Impact Awards" (#de-cu) · FOOTER.
  *
  *  Quy ước đánh dấu mỗi hàm:
  *    [HIỆU ỨNG] logic hiệu ứng — copy NGUYÊN VĂN từ wy26.js của bên hiệu ứng, không đổi logic.
@@ -8,7 +8,7 @@
  *  API hiện có:
  *    WY26.init()                       khởi tạo chung: thanh điều hướng #hnav + modal (popup chi tiết) + cover "Impact Awards" + chân trang (pa-1.8.0; pa-1.8.2 thêm bọt khí gooey đáy footer như hero)
  *    WY26.initLoader()                 màn loading (gọi trước initHero)
- *    WY26.initHero(opts) → Promise     khởi tạo hero: khung + chữ Wy26 + KV 3D Incubator (+ bảng chỉnh KV nếu trang có #kv-editor)
+ *    WY26.initHero(opts) → Promise     khởi tạo hero: khung + chữ Wy26 + KV 3D Incubator
  *    WY26.initVoteStorm(opts)          thanh "Bão vote" #voteStorm: { multiplier: 2|3|5, start: Date, end: Date, voteUrl? }
  *    WY26.initImpactCover()            khối #de-cu: cover gooey + tiêu đề sticky (init() đã tự gọi)
  *    WY26.initHeroBubbles()            bọt khí gooey bay lên ở đáy hero (init() đã tự gọi) — pa-1.8.2: cũng dùng cho đáy footer ({ el, layer: false })
@@ -19,8 +19,6 @@
  *    WY26.tuneHeroKV({ x, y, zoom, scale, rotation })   chỉnh khung KV bằng code
  *
  *  Thư viện ngoài (KHÔNG gói trong file này): three.js r170 (initHero({ three: '…' }) hoặc window.THREE) + addon cùng bản (DEFAULTS.addons);
- *  bảng chỉnh KV nạp weyoung-incubator/src/ui.js (lil-gui) qua importmap "three" / "three/addons/" trong pa-index.html.
- *  [pa-1.7.0] bảng chỉnh KV (ui.js, lil-gui, OrbitControls…) chỉ nạp khi bấm "Chỉnh KV 3D" (hoặc ngay lúc đầu nếu máy có bản chỉnh đã lưu).
  */
 ;(function (global) {
   'use strict';
@@ -1848,7 +1846,6 @@ vec2 blurPair(vec2 uv, bool readAlpha){
        link three.js đang dùng (xem <head> pa-index.html). Danh sách file: KV_ADDONS.
      • initHeroKV: canvas .lab-cv phủ hero (CSS sẵn có), khung hình (vị trí/cỡ KV) theo KV_FRAME, dừng vẽ khi hero ngoài màn hình / tab ẩn / mở modal,
        prefers-reduced-motion: vẽ 1 khung tĩnh. Không có CTA. [pa-1.2.0] thêm: KV nghiêng theo chuột, tự xoay qua lại, nền gradient, chỉnh hình dây dẫn. */
-  // [pa-1.7.0] OrbitControls KHÔNG còn nạp lúc đầu — chỉ bảng chỉnh KV dùng, nạp khi bấm "Chỉnh KV 3D" (xem loadEditor trong initHeroKV)
   const KV_ADDONS = ['geometries/RoundedBoxGeometry.js', 'loaders/SVGLoader.js', 'environments/RoomEnvironment.js', 'postprocessing/EffectComposer.js',
     'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/OutputPass.js'];
   async function loadKVAddons(base) {
@@ -2870,13 +2867,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
   }
 
   /* [HIỆU ỨNG] initHeroKV(THREE, A, hero, opts) — đặt KV Incubator vào hero. opts: { assets, bg, addons } · trả { celebrate, gush, hold(v), tune, dispose }
-     [pa-1.1.0] BẢNG CHỈNH KV — chỉ dựng khi trang có section#kv-editor (xem [VIEW: KvEditor] trong pa-index.html):
-       • Mặc định (KHÔNG chỉnh): KV không nhận chuột / con lăn / chạm → cuộn trang bình thường
-         (trước đây OrbitControls luôn bật nên con lăn trên hero thành zoom object, không cuộn xuống được các khối dưới).
-       • Bấm "Chỉnh KV 3D" → chế độ chỉnh: kéo = xoay, Shift + kéo = dời, Ctrl/⌘ + cuộn (hoặc chụm 2 ngón trên touchpad) = zoom;
-         cuộn thường VẪN cuộn trang. Phím Space (tạm dừng) / H (thoát) / nhấp đúp (camera tới cụm) chỉ có tác dụng khi đang chỉnh.
-         Esc: thu gọn thông số → Esc lần nữa: thoát chế độ chỉnh. Nút "Xong": thoát.
-       • Bảng chỉnh lỗi (không nạp được ui.js / lil-gui…) → chỉ console.warn, KV vẫn chạy (không có bảng). */
+     Bản go-live: KV không nhận chuột kéo / con lăn / chạm (trang cuộn bình thường); xoay theo chuột + tự xoay — xem follow / cameras bên dưới. */
   async function initHeroKV(THREE, A, hero, opts = {}) {
     const cv = doc.createElement('canvas'); cv.className = 'lab-cv kv-cv'; cv.setAttribute('aria-hidden', 'true'); hero.insertBefore(cv, hero.firstChild);
     /* [pa-1.7.0] antialias: false — mọi lượt vẽ đi qua EffectComposer (render target riêng, MSAA 4×); canvas chỉ nhận 1 lớp phủ kín khung (OutputPass)
@@ -2899,8 +2890,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     let kv;
     try { kv = await buildIncubatorKV(THREE, A, renderer, { svg: (opts.assets || 'assets/') + 'kv/logo.svg', bg: opts.bg }); }
     catch (e) { renderer.dispose(); cv.remove(); throw e; }
-    const panel = doc.getElementById('kv-editor');
-    let editor = null, controls = null, editing = false;
+    const panel = null, controls = null, editing = false;   // bản go-live: không có bảng chỉnh KV
     const rad = THREE.MathUtils.degToRad, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
     /* [pa-1.2.0] KV XOAY THEO CHUỘT: cả cụm KV nằm trong nhóm pivot (gốc toạ độ = tâm KV) → nghiêng mượt về phía con trỏ khi rê trên hero
        (con trỏ ở tâm KV = đứng yên; ra khỏi hero = về giữa). Chuột / bút thôi — chạm (điện thoại) không có "rê" nên bỏ qua.
@@ -2964,198 +2954,6 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       orbitBy(target, a - spinPrev); spinPrev = a;
       if (controls) { controls.autoRotate = false; controls.update(dt); controls.autoRotate = true; } else kv.camera.lookAt(target);
     } };
-    /* [pa-1.7.0] BẢNG CHỈNH KV NẠP KHI CẦN: ui.js + lil-gui + editor-chrome.js + OrbitControls (~10 module) trước đây nạp + dựng ngay lúc tải trang
-       dù chưa ai bấm → nay chỉ nạp khi bấm "Chỉnh KV 3D" (nút hiện ngay khi KV xong). Ngoại lệ: trình duyệt này có bản chỉnh lưu (localStorage LS_KV)
-       → nạp ngay lúc tải để áp bản chỉnh trước khi màn loading gỡ (như pa-1.6.0). Lỗi nạp → console.warn, ẩn nút, KV vẫn chạy. */
-    const LS_KV = 'wy26-kv-editor';
-    let editorP = null;
-    const ensureEditor = () => editorP || (editorP = loadEditor());
-    async function loadEditor() {
-      try {
-        const base = new URL('weyoung-incubator/src/', doc.baseURI).href, addonBase = opts.addons || DEFAULTS.addons;
-        const [{ setupUI }, { incubatorViews }, { fluidControls, fluidColors }, { OrbitControls }] = await Promise.all([
-          import(base + 'ui.js'), import(base + 'incubator/state.js'), import(base + 'incubator/logo-fluid.js'), import(addonBase + 'controls/OrbitControls.js'),
-        ]);
-        controls = new OrbitControls(kv.camera, cv);
-        controls.enableDamping = true; controls.dampingFactor = .08; controls.target.copy(kv.cameraTarget);
-        controls.enabled = false; controls.enableZoom = false;
-        controls.autoRotate = spin.on; controls.autoRotateSpeed = spin.speed;   // [pa-1.3.0] tự xoay theo preset
-        cv.style.touchAction = '';   // OrbitControls tự đặt touch-action:none (chặn vuốt cuộn trang trên điện thoại) → chỉ bật lại khi đang chỉnh
-        const views = { ...incubatorViews, overview: { position: kv.cameraHome.toArray(), target: kv.cameraTarget.toArray() } };
-        Object.assign(cameras, {
-          camera: kv.camera, controls,
-          // [pa-1.3.0] về góc nhìn mới → nhịp "qua lại / tới góc rồi về" bắt đầu lại quanh góc đó (trước đây lệch tâm theo pha đang xoay dở)
-          view(name) { const view = views[name] || views.overview; kv.camera.position.fromArray(view.position); controls.target.fromArray(view.target); spinPhase = spinPrev = 0; controls.update(); kv.render(); },
-          cancelTransition() {},
-        });
-        const metadata = {
-          id: 'weyoung-incubator', title: 'Incubator', openPanel: false,
-          extraControls: [
-            ['rigTilt','Góc nghiêng cụm (°)',-45,45,1], ['rigPitch','Ngả trước / sau (°)',-30,30,1],
-            ['logoFloat','Biên độ lơ lửng',0,.3,.005], ['logoSwing','Góc dao động logo',0,.5,.01],
-            ['monitorBrightness','Sáng màn hình',.2,1.5,.05], ['alertThreshold','Ngưỡng alert năng lượng',.25,1,.01],
-          ],
-          opticalControls: [
-            ['logoGlow','Phát sáng bên trong',0,6,.05], ['logoScatter','Tán xạ dưới bề mặt',0,3,.05],
-            ['logoDensity','Mật độ vật liệu',.2,5,.05], ['logoPearl','Ánh xanh giao thoa',0,1,.01],
-            ['bloomStrength','Quầng sáng',0,1.5,.01], ['bloomRadius','Độ lan quầng sáng',0,1,.01],
-            ['bloomThreshold','Ngưỡng quầng sáng',.5,4,.05], ...fluidControls,
-          ], opticalColors: fluidColors, liquidRange: [-2.5,2.5], maxBubbles: 240,
-          views: {'Toàn cảnh':'overview','Logo trong bình':'core','Khớp & ống năng lượng':'reactor','Monitor nuôi cấy':'monitor','Monitor năng lượng':'energy','Ngàm phía sau':'mount'},
-          notes: {
-            camera: 'Kéo để xoay · Shift + kéo để dời · Ctrl/⌘ + cuộn để zoom (cuộn thường vẫn cuộn trang). Tự xoay: liên tục, qua lại ± góc, hoặc tới góc rồi về. Xoay theo chuột: KV nghiêng theo con trỏ khi rê trên hero.',
-            light: 'Nền gradient / màu đơn (màu hiện ra đúng màu chọn), đèn, phản xạ môi trường, phơi sáng.',
-            move: 'Dây dẫn năng lượng: chỉnh hướng, độ cong, uốn, chiều dài từng dây (2 đầu dây giữ nguyên chỗ gắn). Bên dưới: vị trí / tỉ lệ / xoay từng cụm — nhấp đúp vào vật để đưa camera lại gần.',
-          },
-          customBackground: true, extendUI: extraControls, optionalControllers: [],
-        };
-        /* [pa-1.2.0] control riêng của trang (ui.js gọi qua metadata.extendUI, TRƯỚC khi chụp thông số ban đầu → Lưu / Mở / Khôi phục đều gồm):
-             tab Ánh sáng & môi trường → "Nền · gradient / màu đơn" (đầu tab) · tab Camera → kiểu tự xoay + "Xoay theo chuột"
-             tab Di chuyển → "Dây dẫn năng lượng" (đầu tab, mỗi dây 1 nhóm). optionalControllers: tệp JSON lưu từ bản cũ (chưa có các control này) vẫn mở được. */
-        function extraControls({ folders: F, add, folder }) {
-          const opt = metadata.optionalControllers, names = (f) => f.controllers.filter((c) => typeof c.getValue() !== 'function').map((c) => c._name);
-          const chain = (c, fn) => { if (!c) return; const prev = c._onChange; c.onChange(function (v) { if (prev) prev.call(this, v); fn(v); }); };
-          // ---- Nền
-          const B = kv.background, spec = B.spec, bgF = folder('Nền · gradient / màu đơn', F.general); F.general.$children.prepend(bgF.domElement); bgF.open();
-          let paintQ = false;   // Khôi phục / Mở JSON đổi ~13 control nền liền nhau → tính lại texture nền 1 lần
-          const paintSoon = () => { if (!paintQ) { paintQ = true; queueMicrotask(() => { paintQ = false; B.paint(); }); } };
-          const bo = { mode: spec.mode, solid: spec.solid, angle: spec.angle };
-          spec.stops.forEach(([c, p], i) => { bo['c' + i] = c; bo['p' + i] = p; });
-          const repaint = () => {
-            Object.assign(spec, { mode: bo.mode, solid: bo.solid, angle: bo.angle }); spec.stops.forEach((s, i) => { s[0] = bo['c' + i]; s[1] = bo['p' + i]; });
-            const g = bo.mode === 'Gradient'; solidC.show(!g); angleC.show(g); stopCs.forEach((c) => c.show(g));
-            paintSoon();
-          };
-          bgF.add(bo, 'mode', ['Gradient', 'Màu đơn']).name('Kiểu nền').onChange(repaint);
-          const solidC = bgF.addColor(bo, 'solid').name('Màu nền đơn').onChange(repaint);
-          const angleC = add(bgF, bo, 'angle', 'Góc gradient (°)', 0, 360, 1).onChange(repaint);
-          const stopCs = [];
-          spec.stops.forEach((_, i) => stopCs.push(bgF.addColor(bo, 'c' + i).name(`Màu ${i + 1}`).onChange(repaint), add(bgF, bo, 'p' + i, `Vị trí màu ${i + 1} (%)`, 0, 100, 1).onChange(repaint)));
-          bgF.add({ demo() {
-            Object.assign(bo, { mode: 'Gradient', angle: B.demo.angle }); B.demo.stops.forEach(([c, p], i) => { bo['c' + i] = c; bo['p' + i] = p; });
-            bgF.controllers.forEach((c) => c.updateDisplay()); repaint();
-          } }, 'demo').name('Dùng lại gradient mặc định');   // [pa-1.3.0] = gradient của scene (3).json
-          repaint();
-          opt.push({ path: [F.general._title, bgF._title], controllers: names(bgF) });
-          // phơi sáng / tone mapping đổi → tính lại màu nền cho đúng; ô "Tone mapping" hiển thị đúng chế độ đang dùng (trước đây luôn ghi ACES dù cảnh dùng Neutral)
-          const gc = (p) => F.general.controllers.find((c) => c.property === p), toneC = gc('tone');
-          chain(gc('toneMappingExposure'), paintSoon); chain(toneC, paintSoon);
-          if (toneC) toneC.setValue({ [THREE.NeutralToneMapping]: 'Neutral', [THREE.ACESFilmicToneMapping]: 'ACES', [THREE.LinearToneMapping]: 'Linear' }[renderer.toneMapping] || 'Neutral');
-          // ---- Camera: kiểu tự xoay (đặt ngay dưới "Tốc độ xoay") + xoay theo chuột
-          const C = F.camera, speedC = C.controllers.find((c) => c.property === 'autoRotateSpeed');
-          const modeC = C.add(spin, 'mode', SPIN_MODES).name('Kiểu tự xoay'), rangeC = add(C, spin, 'range', 'Xoay tới góc (°)', 5, 180, 1);
-          if (speedC) speedC.domElement.after(modeC.domElement, rangeC.domElement);
-          modeC.onChange((v) => rangeC.show(v !== SPIN_MODES[0])); rangeC.show(spin.mode !== SPIN_MODES[0]);
-          opt.push({ path: [C._title], controllers: [modeC._name, rangeC._name] });
-          const fF = folder('Xoay theo chuột', C); fF.open();
-          add(fF, follow, 'on', 'Bật xoay theo chuột');
-          add(fF, follow, 'yaw', 'Góc ngang tối đa (°)', 0, 45, .5);
-          add(fF, follow, 'pitch', 'Góc dọc tối đa (°)', 0, 30, .5);
-          add(fF, follow, 'smooth', 'Độ bám (cao = nhanh)', .5, 15, .1);
-          opt.push({ path: [C._title, fF._title], controllers: names(fF) });
-          // ---- Dây dẫn năng lượng (đầu tab Di chuyển)
-          const wF = folder('Dây dẫn năng lượng', F.objects); F.objects.$children.prepend(wF.domElement); wF.open();
-          const hoseFolders = kv.conduits.hoses.map((h) => {
-            // [pa-1.8.5] giá trị đầu = hình dây mặc định (h.shape = HOSE_SHAPE của scene (14), đã uốn lúc dựng) → "Đặt lại" / "Khôi phục mặc định" về đúng số đó
-            const p = h.shape || { dir: 0, curve: 1, twist: 0, length: 1 }, f = folder(h.name, wF), apply = () => kv.conduits.shapeHose(h, p);
-            add(f, p, 'dir', 'Hướng (°)', -180, 180, 1).onChange(apply);
-            add(f, p, 'curve', 'Độ cong (×)', 0, 2.5, .01).onChange(apply);
-            add(f, p, 'twist', 'Uốn (°)', -180, 180, 1).onChange(apply);
-            add(f, p, 'length', 'Chiều dài (×)', .5, 2, .01).onChange(apply);
-            f.add({ reset() { f.controllers.forEach((c) => { if (typeof c.getValue() !== 'function') c.reset(); }); } }, 'reset').name('Đặt lại dây này');
-            opt.push({ path: [F.objects._title, wF._title, f._title], controllers: names(f) });
-            return f;
-          });
-          hoseFolders[0].open();
-          wF.add({ resetAll() { hoseFolders.forEach((f) => f.controllers.forEach((c) => { if (typeof c.getValue() !== 'function') c.reset(); })); } }, 'resetAll').name('Đặt lại tất cả dây');
-          // ---- [pa-1.5.2] "Toàn bộ hệ thống Incubator": thêm "Xoay X (°)" ngay dưới "Xoay Y (°)" — nghiêng cả cụm quanh trục ngang
-          //      (cộng thêm vào "Ngả trước / sau" của tab Chuyển động; pose() áp mỗi khung). Tệp JSON cũ chưa có ô này vẫn mở được (optionalControllers).
-          const sysF = F.objects.folders.find((f) => f._title === 'Toàn bộ hệ thống Incubator');
-          if (sysF) {
-            const rotX = add(sysF, kv.state, 'rigRotX', 'Xoay X (°)', -180, 180, 1).onChange(() => refit());
-            const rotZ = add(sysF, kv.state, 'rigRotZ', 'Xoay Z (°)', -180, 180, 1).onChange(() => refit());   // [pa-1.5.3]
-            const rotY = sysF.controllers.find((c) => c._name === 'Xoay Y (°)');
-            if (rotY) rotY.domElement.after(rotX.domElement, rotZ.domElement);
-            opt.push({ path: [F.objects._title, sysF._title], controllers: [rotX._name, rotZ._name] });
-          }
-          // ---- [pa-1.5.3] tab Camera → "Khung KV theo breakpoint": kiểu vừa 8 cột + dời / phóng to riêng từng breakpoint desktop (1920 / 1440 / 1280).
-          //      Chỉnh ở breakpoint nào thì xem ở đúng bề ngang màn đó (≥ 1680 = 1920 · ≥ 1360 = 1440 · còn lại = 1280). Chép số vào KV_FIT để làm mặc định.
-          const kF = folder('Khung KV theo breakpoint', C); kF.open();
-          kF.add(KV_FIT, 'mode', ['Vừa bề ngang 8 cột (như demo)', 'Trọn 8 cột (cả chiều cao)']).name('Kiểu vừa 8 cột').onChange(() => refit());
-          const kNames = [];
-          // [pa-1.9.0] + "Breakpoint mobile" (màn ≤ 760 — xem trên điện thoại / chế độ giả lập điện thoại của trình duyệt). Tệp JSON cũ chưa có nhóm này vẫn mở được.
-          for (const bp of ['1920', '1440', '1280', 'mobile']) {
-            const bF = folder('Breakpoint ' + bp, kF);
-            add(bF, KV_FIT[bp], 'dx', 'Dời ngang (%)', -40, 40, .5).onChange(() => refit());
-            add(bF, KV_FIT[bp], 'dy', 'Dời dọc (%)', -40, 40, .5).onChange(() => refit());
-            add(bF, KV_FIT[bp], 'zoom', 'Phóng to (×)', .5, 2, .01).onChange(() => refit());
-            opt.push({ path: [C._title, kF._title, bF._title], controllers: names(bF) });
-            if (bp === kvBreakpoint()) bF.open();
-          }
-          opt.push({ path: [C._title, kF._title], controllers: ['Kiểu vừa 8 cột'] });
-        }
-        editor = setupUI({
-          canvas: cv, world: { scene: kv.scene, renderer, key: kv.key, hemisphere: kv.hemisphere, hasGround: false }, cameras,
-          logo: { group: kv.specimen.group, uniforms: kv.vessel.uniforms },
-          lab: { root: kv.root, specimen: kv.specimen, vessel: kv.vessel, mount: kv.mount, conduits: kv.conduits, screens: kv.screens, metadata },
-          resize, render: () => kv.render(), state: kv.state, materials: kv.materials, lighting: kv.editorLighting,
-          isActive: () => editing, onHide: () => setEditing(false),
-        });
-        // [pa-1.2.0] gộp vẽ lại: trước đây MỖI control đổi (và mỗi lần OrbitControls cập nhật) vẽ ngay 1 khung → Khôi phục / Mở JSON (~150 control)
-        // vẽ ~150 khung liền, đứng hình vài giây; khi vòng vẽ đang chạy thì vẽ thừa gấp đôi. Nay: hẹn 1 lần vẽ ở khung kế tiếp, và chỉ khi vòng vẽ đang dừng.
-        /* [pa-1.6.0] TỰ LƯU BẢN CHỈNH: mỗi lần đổi thông số trong bảng chỉnh → ghi toàn bộ (giống tệp "Lưu thông số JSON") vào localStorage của trình duyệt;
-           tải lại trang (F5) → tự áp bản chỉnh mới nhất, không cần mở lại tệp JSON. "Khôi phục mặc định" cũng được lưu (= quay về mặc định).
-           Chỉ có trên máy / trình duyệt đã chỉnh (localStorage). Muốn đưa lên web cho mọi người: Lưu JSON rồi chép vào preset mặc định như cũ. */
-        editor._applySaved = () => {   // gọi ở cuối initHeroKV (khi refit / requestRender đã sẵn sàng), trước khi màn loading gỡ
-          try {
-            const saved = JSON.parse(localStorage.getItem(LS_KV) || 'null');
-            if (saved && saved.v === 1 && saved.settings && saved.settings.controllers) {
-              editor.gui.load(saved.settings);
-              Object.assign(KV_FIT['1440'], { dx: -6, dy: -4.5, zoom: 1.19 }); // 1440 breakpoint defaults are authoritative over stale local settings — [pa-1.8.5] = KV_FIT['1440'] mặc định (scene (14).json)
-              editor.gui.controllersRecursive().filter((c) => c.object === KV_FIT['1440']).forEach((c) => c.updateDisplay());
-              // lil-gui bỏ qua ô không có trong bản lưu (bản lưu cũ hơn code vẫn mở được)
-              cameras.cancelTransition(); controls.update(); if (editor.chrome && editor.chrome.refresh) editor.chrome.refresh();
-              refit();
-              console.info('[hero-kv] đã áp bản chỉnh lưu lúc', new Date(saved.at).toLocaleString());
-            }
-          } catch (e) { console.warn('[hero-kv] bản chỉnh đã lưu không đọc được → dùng mặc định:', e); }
-        };
-        let lsT = 0;
-        const persist = () => { clearTimeout(lsT); lsT = setTimeout(() => { try { localStorage.setItem(LS_KV, JSON.stringify({ v: 1, at: Date.now(), settings: editor.gui.save() })); } catch (e) {} }, 350); };
-        editor.gui.onChange(() => { requestRender(); persist(); });
-        controls.addEventListener('change', requestRender);
-        // con lăn: chỉ zoom khi đang chỉnh VÀ giữ Ctrl/⌘ — chạy ở pha capture trên hero, TRƯỚC listener của OrbitControls trên canvas
-        hero.addEventListener('wheel', (e) => { if (controls) controls.enableZoom = editing && (e.ctrlKey || e.metaKey); }, { capture: true, passive: true });
-        // Esc: lần 1 editor-chrome thu gọn thông số; lần 2 (thông số đã gọn) → thoát chế độ chỉnh. Pha capture để đọc trạng thái TRƯỚC khi editor-chrome thu gọn.
-        doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing && !editor.chrome.open) setEditing(false); }, true);
-        editor._applySaved();   // [pa-1.6.0] bản chỉnh lưu trên máy (localStorage) — không có thì bỏ qua
-        return true;
-      } catch (e) {
-        console.warn('[hero-kv] không dựng được bảng chỉnh KV (KV vẫn chạy, không có bảng):', e);
-        if (controls) controls.dispose(); controls = null; cv.style.touchAction = '';
-        if (editor && editor.gui) editor.gui.destroy(); editor = null;
-        if (panel) panel.classList.remove('ready');   // không có bảng → ẩn nút "Chỉnh KV 3D"
-        return false;
-      }
-    }
-    /* bật/tắt chế độ chỉnh: OrbitControls + touch-action của canvas + class trạng thái (CSS: editor-chrome.css) */
-    function setEditing(on) {
-      if (!controls || !editor) return;
-      editing = !!on;
-      controls.enabled = editing; controls.enableZoom = false; cv.style.touchAction = editing ? 'none' : '';
-      panel.classList.toggle('on', editing); doc.body.classList.toggle('kv-editing', editing);
-      const openBtn = panel.querySelector('.kve-open'); if (openBtn) openBtn.setAttribute('aria-expanded', String(editing));
-      if (editing) {
-        const top = hero.getBoundingClientRect().top;
-        if (Math.abs(top) > 40) {
-          const target = Math.max(0, scrollY + top - 12);
-          if (lenis) lenis.scrollTo(target);
-          else scrollTo({ top: target, behavior: reducedScrollMotion.matches ? 'instant' : 'smooth' });
-        }
-      }
-      else if (editor.chrome && editor.chrome.open) editor.chrome.collapse();
-      kick();
-    }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     /* [pa-1.7.0] primed: chưa biên dịch trước xong (kv.precompile ở cuối hàm) thì KHÔNG chạy vòng vẽ — IntersectionObserver / visibilitychange gọi kick()
        ngay khi gắn → trước đây vòng vẽ chạy song song lúc đang biên dịch nền → khung đầu vẫn tự biên dịch đồng bộ phần quầng sáng / bóng / hậu kỳ (~0.9 giây). */
@@ -3239,19 +3037,6 @@ vec2 blurPair(vec2 uv, bool readAlpha){
     let renderPending = 0;
     function requestRender() { if (!primed || disposed || raf || renderPending) return; renderPending = requestAnimationFrame(() => { renderPending = 0; if (!raf && !disposed) { kv.update(0); kv.render(); } }); }
     doc.addEventListener('visibilitychange', kick);
-    if (panel) {
-      panel.classList.add('ready');   // nút "Chỉnh KV 3D" hiện ngay; bảng chỉnh nạp khi bấm (ensureEditor)
-      const openBtn = panel.querySelector('.kve-open'), doneBtn = panel.querySelector('.kve-done');
-      if (openBtn) openBtn.addEventListener('click', async () => {
-        if (!editor) { openBtn.setAttribute('aria-busy', 'true'); openBtn.style.cursor = 'progress'; }
-        const ok = await ensureEditor();
-        openBtn.removeAttribute('aria-busy'); openBtn.style.cursor = '';
-        if (ok) setEditing(true);
-      });
-      if (doneBtn) doneBtn.addEventListener('click', () => setEditing(false));
-      let hasSaved = false; try { hasSaved = !!localStorage.getItem(LS_KV); } catch (e) {}
-      if (hasSaved) await ensureEditor();   // có bản chỉnh lưu trên máy → nạp bảng ngay để áp trước khi màn loading gỡ (như pa-1.6.0)
-    }
     kv.update(0);
     await Promise.race([kv.precompile(), new Promise((r) => setTimeout(r, 8000))]);   // [pa-1.7.0] biên dịch shader nền (tối đa 8s, quá thì khung đầu tự biên dịch)
     primed = true;
@@ -3261,7 +3046,7 @@ vec2 blurPair(vec2 uv, bool readAlpha){
       hold(v) { held = !!v; kick(); },
       tune: applyTuning,
       state() { return { ratio: renderer.getPixelRatio(), qScale, spinGain: +spinGain.toFixed(3), pointer: !!ptr, tilt: [+pivot.rotation.x.toFixed(4), +pivot.rotation.y.toFixed(4)], cam: kv.camera.position.toArray().map((v) => +v.toFixed(3)) }; },   // [pa-1.9.7] đọc trạng thái (kiểm tra)
-      dispose() { setEditing(false); disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); if (controls) controls.dispose(); if (editor) editor.gui.destroy(); if (panel) panel.classList.remove('ready', 'in-view'); renderer.dispose(); cv.remove(); },
+      dispose() { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); if (controls) controls.dispose(); renderer.dispose(); cv.remove(); },
       get disposed() { return disposed; },
     };
   }
